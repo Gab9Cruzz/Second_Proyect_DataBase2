@@ -2,15 +2,15 @@
 session_start();
 require_once '../../config/auth.php';
 require_once '../../config/conexion.php';
+require_once '../../models/Producto.php';
 
 requierePermiso('reportes_stock');
 
 $database = new Conexion();
 $db = $database->getConnection();
 
-$query = "SELECT * FROM vista_stock_bajo";
-$stmt = $db->prepare($query);
-$stmt->execute();
+$producto = new Producto($db);
+$productos = $producto->obtenerStockBajo();
 ?>
 
 <!DOCTYPE html>
@@ -66,8 +66,8 @@ $stmt->execute();
             <div class="card-body">
                 <?php 
                 $count = 0;
-                if($stmt && $stmt->rowCount() > 0):
-                    $count = $stmt->rowCount();
+                if($productos && is_array($productos) && count($productos) > 0):
+                    $count = count($productos);
                 ?>
                     <div class="alert alert-warning no-print">
                         <i class="bi bi-info-circle"></i> 
@@ -79,10 +79,9 @@ $stmt->execute();
                         <table class="table table-hover table-bordered">
                             <thead>
                                 <tr>
-                                    <th>ID</th>
+                                    <th>Código</th>
                                     <th>Producto</th>
-                                    <th>Talla</th>
-                                    <th>Color</th>
+                                    <th>Marca</th>
                                     <th>Categoría</th>
                                     <th>Proveedor</th>
                                     <th>Teléfono Proveedor</th>
@@ -93,28 +92,26 @@ $stmt->execute();
                             </thead>
                             <tbody>
                                 <?php 
-                                while($row = $stmt->fetch()): 
-                                    // El estado_stock ya viene de la VISTA
+                                foreach($productos as $row): 
                                     $estadoClass = '';
                                     
-                                    if($row['estado_stock'] == 'SIN STOCK') {
+                                    if($row['estado_stock'] == 'Sin stock') {
                                         $estadoClass = 'badge-sin-stock';
-                                    } elseif($row['estado_stock'] == 'CRÍTICO') {
+                                    } elseif($row['estado_stock'] == 'Stock bajo') {
                                         $estadoClass = 'badge-critico';
                                     } else {
                                         $estadoClass = 'badge-minimo';
                                     }
                                 ?>
                                     <tr>
-                                        <td><?php echo $row['id_producto']; ?></td>
+                                        <td><?php echo htmlspecialchars($row['codigo']); ?></td>
                                         <td><strong><?php echo htmlspecialchars($row['nombre']); ?></strong></td>
-                                        <td><?php echo htmlspecialchars($row['talla']); ?></td>
-                                        <td><?php echo htmlspecialchars($row['color']); ?></td>
-                                        <td><?php echo htmlspecialchars($row['categoria']); ?></td>
+                                        <td><?php echo htmlspecialchars($row['marca'] ?? 'N/A'); ?></td>
+                                        <td><?php echo htmlspecialchars($row['categoria'] ?? 'N/A'); ?></td>
                                         <td><?php echo htmlspecialchars($row['proveedor'] ?? 'N/A'); ?></td>
                                         <td><?php echo htmlspecialchars($row['telefono_proveedor'] ?? 'N/A'); ?></td>
                                         <td class="text-center">
-                                            <span class="badge bg-secondary"><?php echo $row['stock']; ?></span>
+                                            <span class="badge bg-secondary"><?php echo $row['stock_actual']; ?></span>
                                         </td>
                                         <td class="text-center"><?php echo $row['stock_minimo']; ?></td>
                                         <td class="text-center">
@@ -123,7 +120,7 @@ $stmt->execute();
                                             </span>
                                         </td>
                                     </tr>
-                                <?php endwhile; ?>
+                                <?php endforeach; ?>
                             </tbody>
                         </table>
                     </div>

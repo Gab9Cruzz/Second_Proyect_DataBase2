@@ -146,15 +146,13 @@ $productos = $producto->obtenerTodos();
                             <select class="form-select" id="cliente_id" name="cliente_id">
                                 <option value="">Cliente genérico</option>
                                 <?php 
-                                if($clientes):
-                                    while($cli = $clientes->fetch()): 
+                                foreach($clientes as $cli): 
                                 ?>
-                                    <option value="<?php echo $cli['id']; ?>">
+                                    <option value="<?php echo (string)$cli['_id']; ?>">
                                         <?php echo htmlspecialchars($cli['nombres'] . ' ' . $cli['apellidos']); ?>
                                     </option>
                                 <?php 
-                                    endwhile;
-                                endif;
+                                endforeach;
                                 ?>
                             </select>
                         </div>
@@ -181,12 +179,9 @@ $productos = $producto->obtenerTodos();
                                 <select class="form-select producto-select" name="productos[]" required onchange="actualizarPrecio(this)">
                                     <option value="">Seleccione producto...</option>
                                     <?php 
-                                    // Recargar productos
-                                    $productos = $producto->obtenerTodos();
-                                    if($productos):
-                                        while($prod = $productos->fetch()): 
+                                    foreach($productos as $prod): 
                                     ?>
-                                    <option value="<?php echo $prod['id']; ?>" 
+                                    <option value="<?php echo (string)$prod['_id']; ?>" 
                                             data-precio="<?php echo number_format($prod['precio_venta'], 2, '.', ''); ?>"
                                             data-stock="<?php echo $prod['stock_actual']; ?>"
                                             data-iva="<?php echo $prod['iva']; ?>">
@@ -195,8 +190,7 @@ $productos = $producto->obtenerTodos();
                                         (Stock: <?php echo $prod['stock_actual']; ?>) - $ <?php echo number_format($prod['precio_venta'], 2); ?>
                                     </option>
                                     <?php 
-                                        endwhile;
-                                    endif;
+                                    endforeach;
                                     ?>
                                 </select>
                             </div>

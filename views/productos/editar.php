@@ -18,7 +18,17 @@ $proveedor = new Proveedor($db);
 $mostrarFormulario = false;
 $productoNoEncontrado = false;
 $error = "";
+$productosFiltrados = [];
 
+// Si se busca por nombre, filtrar la lista
+if(isset($_GET['buscar']) && !empty($_GET['nombre'])) {
+    $productosFiltrados = $producto->buscarPorNombre($_GET['nombre']);
+    if(empty($productosFiltrados)) {
+        $productoNoEncontrado = true;
+    }
+}
+
+// Si se selecciona un producto específico por ID
 if(isset($_GET['id'])) {
     $producto->id = $_GET['id'];
     if($producto->obtenerPorId()) {
@@ -94,8 +104,9 @@ $proveedores = $proveedor->obtenerTodos();
         </div>
 
         <?php if($productoNoEncontrado): ?>
-            <div class="alert alert-danger">
-                Producto no encontrado. Verifique el ID e intente nuevamente.
+            <div class="alert alert-warning">
+                <i class="bi bi-exclamation-triangle"></i> 
+                No se encontraron productos con ese nombre. Intente con otro término de búsqueda.
             </div>
         <?php endif; ?>
 
@@ -109,17 +120,17 @@ $proveedores = $proveedor->obtenerTodos();
         <?php if(!$mostrarFormulario): ?>
         <div class="card shadow-sm mb-4">
             <div class="card-body">
-                <h5>Seleccione el Producto a Editar</h5>
+                <h5><i class="bi bi-search"></i> Buscar Producto</h5>
                 <form method="GET" action="">
                     <div class="row align-items-end">
                         <div class="col-md-8">
-                            <label for="id" class="form-label">ID del Producto</label>
-                            <input type="number" class="form-control" id="id" name="id" 
-                                   placeholder="Ingrese el ID del producto" min="1" required>
-                            <small class="text-muted">O seleccione de la lista:</small>
+                            <label for="nombre" class="form-label">Nombre, Marca o Código</label>
+                            <input type="text" class="form-control" id="nombre" name="nombre" 
+                                   value="<?php echo isset($_GET['nombre']) ? htmlspecialchars($_GET['nombre']) : ''; ?>"
+                                   placeholder="Ingrese el nombre, marca o código del producto" required>
                         </div>
                         <div class="col-md-4">
-                            <button type="submit" class="btn btn-primary w-100">
+                            <button type="submit" name="buscar" class="btn btn-primary w-100">
                                 <i class="bi bi-search"></i> Buscar
                             </button>
                         </div>
@@ -128,12 +139,19 @@ $proveedores = $proveedor->obtenerTodos();
 
                 <hr class="my-4">
 
-                <h6>Lista de Productos Disponibles:</h6>
+                <h6><i class="bi bi-box-seam"></i> 
+                <?php 
+                if(isset($_GET['buscar']) && !empty($productosFiltrados)) {
+                    echo 'Resultados de Búsqueda (' . count($productosFiltrados) . ' encontrado' . (count($productosFiltrados) != 1 ? 's' : '') . ')';
+                } else {
+                    echo 'Todos los Productos Disponibles';
+                }
+                ?>
+                </h6>
                 <div class="table-responsive">
                     <table class="table table-sm table-hover">
                         <thead>
                             <tr>
-                                <th>ID</th>
                                 <th>Código</th>
                                 <th>Nombre</th>
                                 <th>Marca</th>
@@ -144,29 +162,30 @@ $proveedores = $proveedor->obtenerTodos();
                         </thead>
                         <tbody>
                             <?php 
-                            $todosProductos = $producto->obtenerTodos();
-                            if($todosProductos && $todosProductos->rowCount() > 0):
-                                while($prod = $todosProductos->fetch()): 
+                            // Mostrar productos filtrados o todos
+                            $productosAMostrar = !empty($productosFiltrados) ? $productosFiltrados : $producto->obtenerTodos();
+                            
+                            if(count($productosAMostrar) > 0):
+                                foreach($productosAMostrar as $prod): 
                             ?>
                                 <tr>
-                                    <td><?php echo $prod['id']; ?></td>
                                     <td><?php echo htmlspecialchars($prod['codigo']); ?></td>
                                     <td><?php echo htmlspecialchars($prod['nombre']); ?></td>
                                     <td><?php echo htmlspecialchars($prod['marca']); ?></td>
-                                    <td><?php echo htmlspecialchars($prod['categoria_nombre']); ?></td>
+                                    <td><?php echo htmlspecialchars($prod['categoria_nombre'] ?? 'Sin categoría'); ?></td>
                                     <td><?php echo $prod['stock_actual']; ?></td>
                                     <td>
-                                        <a href="?id=<?php echo $prod['id']; ?>" class="btn btn-sm btn-warning">
+                                        <a href="?id=<?php echo (string)$prod['_id']; ?>" class="btn btn-sm btn-warning">
                                             <i class="bi bi-pencil"></i> Editar
                                         </a>
                                     </td>
                                 </tr>
                             <?php 
-                                endwhile;
+                                endforeach;
                             else:
                             ?>
                                 <tr>
-                                    <td colspan="7" class="text-center">No hay productos registrados</td>
+                                    <td colspan="6" class="text-center">No hay productos registrados</td>
                                 </tr>
                             <?php endif; ?>
                         </tbody>
@@ -239,16 +258,14 @@ $proveedores = $proveedor->obtenerTodos();
                             <label for="categoria_id" class="form-label">Categoría *</label>
                             <select class="form-select" id="categoria_id" name="categoria_id" required>
                                 <?php 
-                                if($categorias):
-                                    while($cat = $categorias->fetch()): 
+                                foreach($categorias as $cat): 
                                 ?>
-                                    <option value="<?php echo $cat['id']; ?>"
-                                            <?php echo ($cat['id'] == $producto->categoria_id) ? 'selected' : ''; ?>>
+                                    <option value="<?php echo (string)$cat['_id']; ?>"
+                                            <?php echo ((string)$cat['_id'] == $producto->categoria_id) ? 'selected' : ''; ?>>
                                         <?php echo htmlspecialchars($cat['nombre']); ?>
                                     </option>
                                 <?php 
-                                    endwhile;
-                                endif;
+                                endforeach;
                                 ?>
                             </select>
                         </div>
@@ -257,16 +274,14 @@ $proveedores = $proveedor->obtenerTodos();
                             <select class="form-select" id="proveedor_id" name="proveedor_id">
                                 <option value="">Sin proveedor</option>
                                 <?php 
-                                if($proveedores):
-                                    while($prov = $proveedores->fetch()): 
+                                foreach($proveedores as $prov): 
                                 ?>
-                                    <option value="<?php echo $prov['id']; ?>"
-                                            <?php echo ($prov['id'] == $producto->proveedor_id) ? 'selected' : ''; ?>>
+                                    <option value="<?php echo (string)$prov['_id']; ?>"
+                                            <?php echo ((string)$prov['_id'] == $producto->proveedor_id) ? 'selected' : ''; ?>>
                                         <?php echo htmlspecialchars($prov['nombre']); ?>
                                     </option>
                                 <?php 
-                                    endwhile;
-                                endif;
+                                endforeach;
                                 ?>
                             </select>
                         </div>

@@ -14,7 +14,17 @@ $cliente = new Cliente($db);
 $mostrarFormulario = false;
 $clienteNoEncontrado = false;
 $error = "";
+$clientesFiltrados = [];
 
+// Si se busca por nombre, filtrar la lista
+if(isset($_GET['buscar']) && !empty($_GET['nombre'])) {
+    $clientesFiltrados = $cliente->buscarPorNombre($_GET['nombre']);
+    if(empty($clientesFiltrados)) {
+        $clienteNoEncontrado = true;
+    }
+}
+
+// Si se selecciona un cliente específico por ID
 if(isset($_GET['id'])) {
     $cliente->id = $_GET['id'];
     if($cliente->obtenerPorId()) {
@@ -93,8 +103,9 @@ $provincias = [
         </div>
 
         <?php if($clienteNoEncontrado): ?>
-            <div class="alert alert-danger">
-                Cliente no encontrado. Verifique el ID e intente nuevamente.
+            <div class="alert alert-warning">
+                <i class="bi bi-exclamation-triangle"></i> 
+                No se encontraron clientes con ese nombre. Intente con otro término de búsqueda.
             </div>
         <?php endif; ?>
 
@@ -108,17 +119,17 @@ $provincias = [
         <?php if(!$mostrarFormulario): ?>
         <div class="card shadow-sm mb-4">
             <div class="card-body">
-                <h5>Seleccione el Cliente a Editar</h5>
+                <h5><i class="bi bi-search"></i> Buscar Cliente</h5>
                 <form method="GET" action="">
                     <div class="row align-items-end">
                         <div class="col-md-8">
-                            <label for="id" class="form-label">ID del Cliente</label>
-                            <input type="number" class="form-control" id="id" name="id" 
-                                   placeholder="Ingrese el ID del cliente" min="1" required>
-                            <small class="text-muted">O seleccione de la lista:</small>
+                            <label for="nombre" class="form-label">Nombre, Apellido o Cédula</label>
+                            <input type="text" class="form-control" id="nombre" name="nombre" 
+                                   value="<?php echo isset($_GET['nombre']) ? htmlspecialchars($_GET['nombre']) : ''; ?>"
+                                   placeholder="Ingrese el nombre, apellido o cédula del cliente" required>
                         </div>
                         <div class="col-md-4">
-                            <button type="submit" class="btn btn-primary w-100">
+                            <button type="submit" name="buscar" class="btn btn-primary w-100">
                                 <i class="bi bi-search"></i> Buscar
                             </button>
                         </div>
@@ -127,15 +138,21 @@ $provincias = [
 
                 <hr class="my-4">
 
-                <h6>Lista de Clientes Disponibles:</h6>
+                <h6><i class="bi bi-people"></i> 
+                <?php 
+                if(isset($_GET['buscar']) && !empty($clientesFiltrados)) {
+                    echo 'Resultados de Búsqueda (' . count($clientesFiltrados) . ' encontrado' . (count($clientesFiltrados) != 1 ? 's' : '') . ')';
+                } else {
+                    echo 'Todos los Clientes Disponibles';
+                }
+                ?>
+                </h6>
                 <div class="table-responsive">
                     <table class="table table-sm table-hover">
                         <thead>
                             <tr>
-                                <th>ID</th>
                                 <th>Identificación</th>
-                                <th>Nombres</th>
-                                <th>Apellidos</th>
+                                <th>Nombres Completos</th>
                                 <th>Teléfono</th>
                                 <th>Email</th>
                                 <th>Acción</th>
@@ -143,29 +160,29 @@ $provincias = [
                         </thead>
                         <tbody>
                             <?php 
-                            $todosClientes = $cliente->obtenerTodos();
-                            if($todosClientes && $todosClientes->rowCount() > 0):
-                                while($cli = $todosClientes->fetch()): 
+                            // Mostrar clientes filtrados o todos
+                            $clientesAMostrar = !empty($clientesFiltrados) ? $clientesFiltrados : $cliente->obtenerTodos();
+                            
+                            if(count($clientesAMostrar) > 0):
+                                foreach($clientesAMostrar as $cli): 
                             ?>
                                 <tr>
-                                    <td><?php echo $cli['id']; ?></td>
                                     <td><?php echo htmlspecialchars($cli['numero_identificacion']); ?></td>
-                                    <td><?php echo htmlspecialchars($cli['nombres']); ?></td>
-                                    <td><?php echo htmlspecialchars($cli['apellidos']); ?></td>
+                                    <td><?php echo htmlspecialchars($cli['nombres'] . ' ' . $cli['apellidos']); ?></td>
                                     <td><?php echo htmlspecialchars($cli['telefono']); ?></td>
                                     <td><?php echo htmlspecialchars($cli['email']); ?></td>
                                     <td>
-                                        <a href="?id=<?php echo $cli['id']; ?>" class="btn btn-sm btn-warning">
+                                        <a href="?id=<?php echo (string)$cli['_id']; ?>" class="btn btn-sm btn-warning">
                                             <i class="bi bi-pencil"></i> Editar
                                         </a>
                                     </td>
                                 </tr>
                             <?php 
-                                endwhile;
+                                endforeach;
                             else:
                             ?>
                                 <tr>
-                                    <td colspan="7" class="text-center">No hay clientes registrados</td>
+                                    <td colspan="5" class="text-center">No hay clientes registrados</td>
                                 </tr>
                             <?php endif; ?>
                         </tbody>

@@ -1,8 +1,8 @@
 <?php
 
 class MovimientoInventario {
-    private $conn;
-    private $table = "movimientos_inventario";
+    private $db;
+    private $collection;
 
     public $id;
     public $producto_id;
@@ -12,64 +12,81 @@ class MovimientoInventario {
     public $usuario;
     public $fecha_movimiento;
 
-    public function __construct($db) {
-        $this->conn = $db;
+    public function __construct($database) {
+        $this->db = $database;
+        $this->collection = $this->db->selectCollection('movimientos_inventario');
     }
 
     public function registrar() {
-        $query = "INSERT INTO " . $this->table . " 
-                  (producto_id, tipo_movimiento, cantidad, motivo, usuario) 
-                  VALUES 
-                  (:producto_id, :tipo_movimiento, :cantidad, :motivo, :usuario)";
-        
         try {
-            $stmt = $this->conn->prepare($query);
+            $documento = [
+                'producto_id' => new MongoDB\BSON\ObjectId($this->producto_id),
+                'tipo_movimiento' => $this->tipo_movimiento,
+                'cantidad' => (int)$this->cantidad,
+                'motivo' => htmlspecialchars(strip_tags($this->motivo)),
+                'usuario' => htmlspecialchars(strip_tags($this->usuario)),
+                'fecha_movimiento' => new MongoDB\BSON\UTCDateTime()
+            ];
             
-            $this->motivo = htmlspecialchars(strip_tags($this->motivo));
-            $this->usuario = htmlspecialchars(strip_tags($this->usuario));
-            
-            $stmt->bindParam(":producto_id", $this->producto_id);
-            $stmt->bindParam(":tipo_movimiento", $this->tipo_movimiento);
-            $stmt->bindParam(":cantidad", $this->cantidad);
-            $stmt->bindParam(":motivo", $this->motivo);
-            $stmt->bindParam(":usuario", $this->usuario);
-            
-            if($stmt->execute()) {
-                return true;
-            }
-            return false;
-        } catch(PDOException $e) {
+            $resultado = $this->collection->insertOne($documento);
+            return $resultado->getInsertedId();
+        } catch(Exception $e) {
             echo "Error: " . $e->getMessage();
             return false;
         }
     }
 
     public function obtenerTodos() {
-        $query = "SELECT * FROM vista_movimientos_inventario";
-        
         try {
-            $stmt = $this->conn->prepare($query);
-            $stmt->execute();
-            return $stmt;
-        } catch(PDOException $e) {
+            $pipeline = [
+                [
+                    '$lookup' => [
+                        'from' => 'productos',
+                        'localField' => 'producto_id',
+                        'foreignField' => '_id',
+                        'as' => 'producto_info'
+                    ]
+                ],
+                [
+                    '$addFields' => [
+                        'codigo_producto' => ['$arrayElemAt' => ['$producto_info.codigo', 0]],
+                        'producto' => ['$arrayElemAt' => ['$producto_info.nombre', 0]]
+                    ]
+                ],
+                ['$sort' => ['fecha_movimiento' => -1]]
+            ];
+            
+            $cursor = $this->collection->aggregate($pipeline);
+            return iterator_to_array($cursor);
+        } catch(Exception $e) {
             echo "Error: " . $e->getMessage();
             return false;
         }
     }
 
     public function obtenerPorProducto() {
-        $query = "SELECT m.*, p.nombre AS producto_nombre 
-                  FROM " . $this->table . " m
-                  INNER JOIN productos p ON m.producto_id = p.id
-                  WHERE m.producto_id = :producto_id
-                  ORDER BY m.fecha_movimiento DESC";
-        
         try {
-            $stmt = $this->conn->prepare($query);
-            $stmt->bindParam(":producto_id", $this->producto_id);
-            $stmt->execute();
-            return $stmt;
-        } catch(PDOException $e) {
+            $pipeline = [
+                ['$match' => ['producto_id' => new MongoDB\BSON\ObjectId($this->producto_id)]],
+                [
+                    '$lookup' => [
+                        'from' => 'productos',
+                        'localField' => 'producto_id',
+                        'foreignField' => '_id',
+                        'as' => 'producto_info'
+                    ]
+                ],
+                [
+                    '$addFields' => [
+                        'producto_nombre' => ['$arrayElemAt' => ['$producto_info.nombre', 0]]
+                    ]
+                ],
+                ['$sort' => ['fecha_movimiento' => -1]]
+            ];
+            
+            $cursor = $this->collection->aggregate($pipeline);
+            return iterator_to_array($cursor);
+        } catch(Exception $e) {
             echo "Error: " . $e->getMessage();
             return false;
         }

@@ -1,8 +1,9 @@
 <?php
 
 class FacturaVenta {
-    private $conn;
-    private $table = "facturas_venta";
+    private $db;
+    private $collection;
+    private $client;
 
     public $id;
     public $numero_factura;
@@ -15,167 +16,250 @@ class FacturaVenta {
     public $estado;
     public $observaciones;
 
-    public function __construct($db) {
-        $this->conn = $db;
+    public function __construct($database, $client = null) {
+        $this->db = $database;
+        $this->collection = $this->db->selectCollection('facturas_venta');
+        $this->client = $client;
     }
 
     public function crearVenta($detalles) {
         try {
-            $this->conn->beginTransaction();
+            $facturaDoc = [
+                'numero_factura' => htmlspecialchars(strip_tags($this->numero_factura)),
+                'cliente_id' => !empty($this->cliente_id) ? new MongoDB\BSON\ObjectId($this->cliente_id) : null,
+                'fecha_emision' => new MongoDB\BSON\UTCDateTime(strtotime($this->fecha_emision) * 1000),
+                'subtotal' => (float)$this->subtotal,
+                'iva_total' => (float)$this->iva_total,
+                'total' => (float)$this->total,
+                'forma_pago' => htmlspecialchars(strip_tags($this->forma_pago)),
+                'estado' => $this->estado,
+                'observaciones' => htmlspecialchars(strip_tags($this->observaciones)),
+                'detalles' => [],
+                'fecha_creacion' => new MongoDB\BSON\UTCDateTime()
+            ];
 
-            $query = "INSERT INTO " . $this->table . " 
-                      (numero_factura, cliente_id, fecha_emision, subtotal, iva_total, total, forma_pago, estado, observaciones) 
-                      VALUES 
-                      (:numero_factura, :cliente_id, :fecha_emision, :subtotal, :iva_total, :total, :forma_pago, :estado, :observaciones)";
-            
-            $stmt = $this->conn->prepare($query);
-            
-            $this->numero_factura = htmlspecialchars(strip_tags($this->numero_factura));
-            $this->forma_pago = htmlspecialchars(strip_tags($this->forma_pago));
-            $this->observaciones = htmlspecialchars(strip_tags($this->observaciones));
-            
-            $stmt->bindParam(":numero_factura", $this->numero_factura);
-            $stmt->bindParam(":cliente_id", $this->cliente_id);
-            $stmt->bindParam(":fecha_emision", $this->fecha_emision);
-            $stmt->bindParam(":subtotal", $this->subtotal);
-            $stmt->bindParam(":iva_total", $this->iva_total);
-            $stmt->bindParam(":total", $this->total);
-            $stmt->bindParam(":forma_pago", $this->forma_pago);
-            $stmt->bindParam(":estado", $this->estado);
-            $stmt->bindParam(":observaciones", $this->observaciones);
-            
-            if(!$stmt->execute()) {
-                throw new Exception("Error al crear la factura");
-            }
-            
-            $id_factura = $this->conn->lastInsertId();
+            $productosCollection = $this->db->selectCollection('productos');
+            $movimientosCollection = $this->db->selectCollection('movimientos_inventario');
 
-            $queryDetalle = "INSERT INTO detalle_factura 
-                            (factura_id, producto_id, cantidad, precio_unitario, subtotal, iva_porcentaje, iva_valor, total) 
-                            VALUES 
-                            (:factura_id, :producto_id, :cantidad, :precio_unitario, :subtotal, :iva_porcentaje, :iva_valor, :total)";
-            
-            $stmtDetalle = $this->conn->prepare($queryDetalle);
+            foreach ($detalles as $detalle) {
+                $producto = $productosCollection->findOne(
+                    ['_id' => new MongoDB\BSON\ObjectId($detalle['producto_id'])]
+                );
 
-            $queryStock = "UPDATE productos 
-                          SET stock_actual = stock_actual - :cantidad 
-                          WHERE id = :producto_id AND stock_actual >= :cantidad";
-            
-            $stmtStock = $this->conn->prepare($queryStock);
-
-            $queryMovimiento = "INSERT INTO movimientos_inventario 
-                               (producto_id, tipo_movimiento, cantidad, motivo, usuario) 
-                               VALUES 
-                               (:producto_id, 'salida', :cantidad, :motivo, :usuario)";
-            
-            $stmtMovimiento = $this->conn->prepare($queryMovimiento);
-
-            foreach($detalles as $detalle) {
-                $stmtDetalle->bindParam(":factura_id", $id_factura);
-                $stmtDetalle->bindParam(":producto_id", $detalle['producto_id']);
-                $stmtDetalle->bindParam(":cantidad", $detalle['cantidad']);
-                $stmtDetalle->bindParam(":precio_unitario", $detalle['precio_unitario']);
-                $stmtDetalle->bindParam(":subtotal", $detalle['subtotal']);
-                $stmtDetalle->bindParam(":iva_porcentaje", $detalle['iva_porcentaje']);
-                $stmtDetalle->bindParam(":iva_valor", $detalle['iva_valor']);
-                $stmtDetalle->bindParam(":total", $detalle['total']);
-                
-                if(!$stmtDetalle->execute()) {
-                    throw new Exception("Error al insertar detalle de venta");
+                if (!$producto || $producto['stock_actual'] < $detalle['cantidad']) {
+                    throw new Exception("Stock insuficiente para el producto: " . ($producto['nombre'] ?? 'desconocido'));
                 }
 
-                $stmtStock->bindParam(":cantidad", $detalle['cantidad']);
-                $stmtStock->bindParam(":producto_id", $detalle['producto_id']);
-                
-                if(!$stmtStock->execute() || $stmtStock->rowCount() == 0) {
-                    throw new Exception("Stock insuficiente para el producto ID: " . $detalle['producto_id']);
+                $resultadoStock = $productosCollection->updateOne(
+                    [
+                        '_id' => new MongoDB\BSON\ObjectId($detalle['producto_id']),
+                        'stock_actual' => ['$gte' => (int)$detalle['cantidad']]
+                    ],
+                    ['$inc' => ['stock_actual' => -(int)$detalle['cantidad']]]
+                );
+
+                if ($resultadoStock->getModifiedCount() == 0) {
+                    throw new Exception("Error al actualizar stock para el producto: " . $producto['nombre']);
                 }
 
-                $motivo = "Venta - Factura #" . $this->numero_factura;
-                $usuario = "vendedor";
-                $stmtMovimiento->bindParam(":producto_id", $detalle['producto_id']);
-                $stmtMovimiento->bindParam(":cantidad", $detalle['cantidad']);
-                $stmtMovimiento->bindParam(":motivo", $motivo);
-                $stmtMovimiento->bindParam(":usuario", $usuario);
-                
-                if(!$stmtMovimiento->execute()) {
-                    throw new Exception("Error al registrar movimiento de inventario");
-                }
+                $movimientosCollection->insertOne([
+                    'producto_id' => new MongoDB\BSON\ObjectId($detalle['producto_id']),
+                    'tipo_movimiento' => 'salida',
+                    'cantidad' => (int)$detalle['cantidad'],
+                    'motivo' => 'Venta - Factura #' . $this->numero_factura,
+                    'usuario' => isset($_SESSION['usuario']) ? $_SESSION['usuario'] : 'vendedor',
+                    'fecha_movimiento' => new MongoDB\BSON\UTCDateTime()
+                ]);
+
+                $facturaDoc['detalles'][] = [
+                    'producto_id' => new MongoDB\BSON\ObjectId($detalle['producto_id']),
+                    'producto_nombre' => $producto['nombre'],
+                    'producto_marca' => $producto['marca'] ?? '',
+                    'marca' => $producto['marca'] ?? '',
+                    'cantidad' => (int)$detalle['cantidad'],
+                    'precio_unitario' => (float)$detalle['precio_unitario'],
+                    'subtotal' => (float)$detalle['subtotal'],
+                    'iva_porcentaje' => (float)$detalle['iva_porcentaje'],
+                    'iva_valor' => (float)$detalle['iva_valor'],
+                    'total' => (float)$detalle['total']
+                ];
             }
 
-            $this->conn->commit();
-            return $id_factura;
+            $resultado = $this->collection->insertOne($facturaDoc);
+            
+            return (string)$resultado->getInsertedId();
 
-        } catch(Exception $e) {
-            // Revertir transacción en caso de error
-            $this->conn->rollBack();
-            echo "Error en la transacción: " . $e->getMessage();
+        } catch (Exception $e) {
+            echo "Error al crear venta: " . $e->getMessage();
             return false;
         }
     }
 
     public function obtenerTodos() {
-        $query = "SELECT * FROM vista_ventas_detalladas";
-        
         try {
-            $stmt = $this->conn->prepare($query);
-            $stmt->execute();
-            return $stmt;
-        } catch(PDOException $e) {
+            $pipeline = [
+                [
+                    '$lookup' => [
+                        'from' => 'clientes',
+                        'localField' => 'cliente_id',
+                        'foreignField' => '_id',
+                        'as' => 'cliente_info'
+                    ]
+                ],
+                [
+                    '$addFields' => [
+                        'cliente' => [
+                            '$concat' => [
+                                ['$arrayElemAt' => ['$cliente_info.nombres', 0]],
+                                ' ',
+                                ['$arrayElemAt' => ['$cliente_info.apellidos', 0]]
+                            ]
+                        ],
+                        'tipo_identificacion' => ['$arrayElemAt' => ['$cliente_info.tipo_identificacion', 0]],
+                        'numero_identificacion' => ['$arrayElemAt' => ['$cliente_info.numero_identificacion', 0]]
+                    ]
+                ],
+                ['$sort' => ['fecha_emision' => -1]]
+            ];
+            
+            $cursor = $this->collection->aggregate($pipeline);
+            return iterator_to_array($cursor);
+        } catch (Exception $e) {
             echo "Error: " . $e->getMessage();
             return false;
         }
     }
 
     public function obtenerPorId() {
-        $query = "SELECT f.*, CONCAT(c.nombres, ' ', c.apellidos) AS cliente_nombre 
-                  FROM " . $this->table . " f
-                  LEFT JOIN clientes c ON f.cliente_id = c.id
-                  WHERE f.id = :id
-                  LIMIT 1";
-        
         try {
-            $stmt = $this->conn->prepare($query);
-            $stmt->bindParam(":id", $this->id);
-            $stmt->execute();
-            return $stmt->fetch();
-        } catch(PDOException $e) {
+            $pipeline = [
+                ['$match' => ['_id' => new MongoDB\BSON\ObjectId($this->id)]],
+                [
+                    '$lookup' => [
+                        'from' => 'clientes',
+                        'localField' => 'cliente_id',
+                        'foreignField' => '_id',
+                        'as' => 'cliente_info'
+                    ]
+                ],
+                [
+                    '$addFields' => [
+                        'cliente_nombre' => [
+                            '$concat' => [
+                                ['$arrayElemAt' => ['$cliente_info.nombres', 0]],
+                                ' ',
+                                ['$arrayElemAt' => ['$cliente_info.apellidos', 0]]
+                            ]
+                        ]
+                    ]
+                ]
+            ];
+            
+            $cursor = $this->collection->aggregate($pipeline);
+            $resultado = iterator_to_array($cursor);
+            return !empty($resultado) ? $resultado[0] : false;
+        } catch (Exception $e) {
             echo "Error: " . $e->getMessage();
             return false;
         }
     }
 
     public function obtenerDetalles() {
-        $query = "SELECT d.*, p.nombre AS producto_nombre, p.marca 
-                  FROM detalle_factura d
-                  INNER JOIN productos p ON d.producto_id = p.id
-                  WHERE d.factura_id = :factura_id";
-        
         try {
-            $stmt = $this->conn->prepare($query);
-            $stmt->bindParam(":factura_id", $this->id);
-            $stmt->execute();
-            return $stmt;
-        } catch(PDOException $e) {
+            $factura = $this->collection->findOne(['_id' => new MongoDB\BSON\ObjectId($this->id)]);
+            return $factura['detalles'] ?? [];
+        } catch (Exception $e) {
             echo "Error: " . $e->getMessage();
             return false;
         }
     }
 
     public function obtenerPorFechas($fecha_inicio, $fecha_fin) {
-        $query = "SELECT f.*, CONCAT(c.nombres, ' ', c.apellidos) AS cliente_nombre 
-                  FROM " . $this->table . " f
-                  LEFT JOIN clientes c ON f.cliente_id = c.id
-                  WHERE f.fecha_emision BETWEEN :fecha_inicio AND :fecha_fin
-                  ORDER BY f.fecha_emision DESC";
-        
         try {
-            $stmt = $this->conn->prepare($query);
-            $stmt->bindParam(":fecha_inicio", $fecha_inicio);
-            $stmt->bindParam(":fecha_fin", $fecha_fin);
-            $stmt->execute();
-            return $stmt;
-        } catch(PDOException $e) {
+            $inicio = new MongoDB\BSON\UTCDateTime(strtotime($fecha_inicio) * 1000);
+            $fin = new MongoDB\BSON\UTCDateTime(strtotime($fecha_fin . ' 23:59:59') * 1000);
+            
+            $pipeline = [
+                [
+                    '$match' => [
+                        'fecha_emision' => [
+                            '$gte' => $inicio,
+                            '$lte' => $fin
+                        ]
+                    ]
+                ],
+                [
+                    '$lookup' => [
+                        'from' => 'clientes',
+                        'localField' => 'cliente_id',
+                        'foreignField' => '_id',
+                        'as' => 'cliente_info'
+                    ]
+                ],
+                [
+                    '$addFields' => [
+                        'cliente_nombre' => [
+                            '$concat' => [
+                                ['$arrayElemAt' => ['$cliente_info.nombres', 0]],
+                                ' ',
+                                ['$arrayElemAt' => ['$cliente_info.apellidos', 0]]
+                            ]
+                        ]
+                    ]
+                ],
+                ['$sort' => ['fecha_emision' => -1]]
+            ];
+            
+            $cursor = $this->collection->aggregate($pipeline);
+            return iterator_to_array($cursor);
+        } catch (Exception $e) {
+            echo "Error: " . $e->getMessage();
+            return false;
+        }
+    }
+
+    public function obtenerEstadisticasPorFechas($fecha_inicio, $fecha_fin) {
+        try {
+            $inicio = new MongoDB\BSON\UTCDateTime(strtotime($fecha_inicio) * 1000);
+            $fin = new MongoDB\BSON\UTCDateTime(strtotime($fecha_fin . ' 23:59:59') * 1000);
+            
+            $pipeline = [
+                [
+                    '$match' => [
+                        'fecha_emision' => [
+                            '$gte' => $inicio,
+                            '$lte' => $fin
+                        ],
+                        'estado' => 'pagada'
+                    ]
+                ],
+                [
+                    '$group' => [
+                        '_id' => null,
+                        'total_ventas' => ['$sum' => 1],
+                        'ingresos_totales' => ['$sum' => '$total'],
+                        'promedio_venta' => ['$avg' => '$total'],
+                        'venta_minima' => ['$min' => '$total'],
+                        'venta_maxima' => ['$max' => '$total']
+                    ]
+                ]
+            ];
+            
+            $cursor = $this->collection->aggregate($pipeline);
+            $resultado = iterator_to_array($cursor);
+            
+            if (empty($resultado)) {
+                return [
+                    'total_ventas' => 0,
+                    'ingresos_totales' => 0,
+                    'promedio_venta' => 0,
+                    'venta_minima' => 0,
+                    'venta_maxima' => 0
+                ];
+            }
+            
+            return $resultado[0];
+        } catch (Exception $e) {
             echo "Error: " . $e->getMessage();
             return false;
         }

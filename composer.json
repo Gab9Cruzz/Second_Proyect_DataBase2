@@ -1,0 +1,20 @@
+{
+    "name": "tienda/inventario",
+    "description": "Sistema de Inventario con MongoDB",
+    "type": "project",
+    "authors": [
+        {
+            "name": "Gabriel Alfredo Cruz Leon",
+            "email": "gabrielcruzleon12@gmail.com"
+        }
+    ],
+    "require": {
+        "php": ">=8.1",
+        "mongodb/mongodb": "^1.19"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "models/"
+        }
+    }
+}

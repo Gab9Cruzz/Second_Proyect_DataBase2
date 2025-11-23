@@ -1,8 +1,8 @@
 <?php
 
 class Producto {
-    private $conn;
-    private $table = "productos";
+    private $db;
+    private $collection;
 
     public $id;
     public $codigo;
@@ -17,197 +17,295 @@ class Producto {
     public $stock_minimo;
     public $iva;
 
-    public function __construct($db) {
-        $this->conn = $db;
+    public function __construct($database) {
+        $this->db = $database;
+        $this->collection = $this->db->selectCollection('productos');
     }
 
     public function obtenerTodos() {
-        $query = "SELECT p.*, c.nombre AS categoria_nombre, pr.nombre AS proveedor_nombre 
-                  FROM " . $this->table . " p
-                  LEFT JOIN categorias c ON p.categoria_id = c.id
-                  LEFT JOIN proveedores pr ON p.proveedor_id = pr.id
-                  ORDER BY p.nombre ASC";
-        
         try {
-            $stmt = $this->conn->prepare($query);
-            $stmt->execute();
-            return $stmt;
-        } catch(PDOException $e) {
+            $pipeline = [
+                [
+                    '$lookup' => [
+                        'from' => 'categorias',
+                        'localField' => 'categoria_id',
+                        'foreignField' => '_id',
+                        'as' => 'categoria_info'
+                    ]
+                ],
+                [
+                    '$lookup' => [
+                        'from' => 'proveedores',
+                        'localField' => 'proveedor_id',
+                        'foreignField' => '_id',
+                        'as' => 'proveedor_info'
+                    ]
+                ],
+                [
+                    '$addFields' => [
+                        'categoria_nombre' => ['$arrayElemAt' => ['$categoria_info.nombre', 0]],
+                        'proveedor_nombre' => ['$arrayElemAt' => ['$proveedor_info.nombre', 0]]
+                    ]
+                ],
+                ['$sort' => ['nombre' => 1]]
+            ];
+            
+            $cursor = $this->collection->aggregate($pipeline);
+            return iterator_to_array($cursor);
+        } catch(Exception $e) {
             echo "Error: " . $e->getMessage();
             return false;
         }
     }
 
     public function obtenerPorId() {
-        $query = "SELECT p.*, c.nombre AS categoria_nombre, pr.nombre AS proveedor_nombre 
-                  FROM " . $this->table . " p
-                  LEFT JOIN categorias c ON p.categoria_id = c.id
-                  LEFT JOIN proveedores pr ON p.proveedor_id = pr.id
-                  WHERE p.id = :id
-                  LIMIT 1";
-        
         try {
-            $stmt = $this->conn->prepare($query);
-            $stmt->bindParam(":id", $this->id);
-            $stmt->execute();
+            $pipeline = [
+                ['$match' => ['_id' => new MongoDB\BSON\ObjectId($this->id)]],
+                [
+                    '$lookup' => [
+                        'from' => 'categorias',
+                        'localField' => 'categoria_id',
+                        'foreignField' => '_id',
+                        'as' => 'categoria_info'
+                    ]
+                ],
+                [
+                    '$lookup' => [
+                        'from' => 'proveedores',
+                        'localField' => 'proveedor_id',
+                        'foreignField' => '_id',
+                        'as' => 'proveedor_info'
+                    ]
+                ],
+                [
+                    '$addFields' => [
+                        'categoria_nombre' => ['$arrayElemAt' => ['$categoria_info.nombre', 0]],
+                        'proveedor_nombre' => ['$arrayElemAt' => ['$proveedor_info.nombre', 0]]
+                    ]
+                ]
+            ];
             
-            $row = $stmt->fetch();
-            if($row) {
-                $this->codigo = $row['codigo'];
-                $this->nombre = $row['nombre'];
-                $this->descripcion = $row['descripcion'];
-                $this->marca = $row['marca'];
-                $this->precio_compra = $row['precio_compra'];
-                $this->precio_venta = $row['precio_venta'];
-                $this->iva = $row['iva'];
-                $this->stock_actual = $row['stock_actual'];
-                $this->stock_minimo = $row['stock_minimo'];
-                $this->categoria_id = $row['categoria_id'];
-                $this->proveedor_id = $row['proveedor_id'];
+            $cursor = $this->collection->aggregate($pipeline);
+            $resultado = iterator_to_array($cursor);
+            
+            if (!empty($resultado)) {
+                $row = $resultado[0];
+                $this->codigo = $row['codigo'] ?? '';
+                $this->nombre = $row['nombre'] ?? '';
+                $this->descripcion = $row['descripcion'] ?? '';
+                $this->marca = $row['marca'] ?? '';
+                $this->precio_compra = $row['precio_compra'] ?? 0;
+                $this->precio_venta = $row['precio_venta'] ?? 0;
+                $this->iva = $row['iva'] ?? 15;
+                $this->stock_actual = $row['stock_actual'] ?? 0;
+                $this->stock_minimo = $row['stock_minimo'] ?? 5;
+                $this->categoria_id = $row['categoria_id'] ?? null;
+                $this->proveedor_id = $row['proveedor_id'] ?? null;
                 return true;
             }
             return false;
-        } catch(PDOException $e) {
+        } catch(Exception $e) {
             echo "Error: " . $e->getMessage();
             return false;
         }
     }
 
-    public function crear() {
-        $query = "INSERT INTO " . $this->table . " 
-                  (codigo, nombre, descripcion, marca, precio_compra, precio_venta, iva, stock_actual, stock_minimo, categoria_id, proveedor_id) 
-                  VALUES 
-                  (:codigo, :nombre, :descripcion, :marca, :precio_compra, :precio_venta, :iva, :stock_actual, :stock_minimo, :categoria_id, :proveedor_id)";
-        
+    public function buscarPorNombre($nombre) {
         try {
-            $stmt = $this->conn->prepare($query);
+            $pipeline = [
+                [
+                    '$match' => [
+                        '$or' => [
+                            ['nombre' => new MongoDB\BSON\Regex($nombre, 'i')],
+                            ['marca' => new MongoDB\BSON\Regex($nombre, 'i')],
+                            ['codigo' => new MongoDB\BSON\Regex($nombre, 'i')],
+                            ['$expr' => [
+                                '$regexMatch' => [
+                                    'input' => ['$concat' => ['$nombre', ' ', '$marca']],
+                                    'regex' => $nombre,
+                                    'options' => 'i'
+                                ]
+                            ]]
+                        ]
+                    ]
+                ],
+                [
+                    '$lookup' => [
+                        'from' => 'categorias',
+                        'localField' => 'categoria_id',
+                        'foreignField' => '_id',
+                        'as' => 'categoria_info'
+                    ]
+                ],
+                [
+                    '$lookup' => [
+                        'from' => 'proveedores',
+                        'localField' => 'proveedor_id',
+                        'foreignField' => '_id',
+                        'as' => 'proveedor_info'
+                    ]
+                ],
+                [
+                    '$addFields' => [
+                        'categoria_nombre' => ['$arrayElemAt' => ['$categoria_info.nombre', 0]],
+                        'proveedor_nombre' => ['$arrayElemAt' => ['$proveedor_info.nombre', 0]]
+                    ]
+                ],
+                ['$sort' => ['nombre' => 1]]
+            ];
             
-            $this->codigo = htmlspecialchars(strip_tags($this->codigo));
-            $this->nombre = htmlspecialchars(strip_tags($this->nombre));
-            $this->descripcion = htmlspecialchars(strip_tags($this->descripcion));
-            $this->marca = htmlspecialchars(strip_tags($this->marca));
+            $cursor = $this->collection->aggregate($pipeline);
+            return iterator_to_array($cursor);
+        } catch(Exception $e) {
+            echo "Error al buscar productos: " . $e->getMessage();
+            return [];
+        }
+    }
+
+    public function crear() {
+        try {
+            $documento = [
+                'codigo' => htmlspecialchars(strip_tags($this->codigo)),
+                'nombre' => htmlspecialchars(strip_tags($this->nombre)),
+                'descripcion' => htmlspecialchars(strip_tags($this->descripcion)),
+                'marca' => htmlspecialchars(strip_tags($this->marca)),
+                'precio_compra' => (float)$this->precio_compra,
+                'precio_venta' => (float)$this->precio_venta,
+                'iva' => (float)$this->iva,
+                'stock_actual' => (int)$this->stock_actual,
+                'stock_minimo' => (int)$this->stock_minimo,
+                'categoria_id' => $this->categoria_id ? new MongoDB\BSON\ObjectId($this->categoria_id) : null,
+                'proveedor_id' => $this->proveedor_id ? new MongoDB\BSON\ObjectId($this->proveedor_id) : null,
+                'fecha_creacion' => new MongoDB\BSON\UTCDateTime(),
+                'fecha_actualizacion' => new MongoDB\BSON\UTCDateTime()
+            ];
             
-            $stmt->bindParam(":codigo", $this->codigo);
-            $stmt->bindParam(":nombre", $this->nombre);
-            $stmt->bindParam(":descripcion", $this->descripcion);
-            $stmt->bindParam(":marca", $this->marca);
-            $stmt->bindParam(":precio_compra", $this->precio_compra);
-            $stmt->bindParam(":precio_venta", $this->precio_venta);
-            $stmt->bindParam(":iva", $this->iva);
-            $stmt->bindParam(":stock_actual", $this->stock_actual);
-            $stmt->bindParam(":stock_minimo", $this->stock_minimo);
-            $stmt->bindParam(":categoria_id", $this->categoria_id);
-            $stmt->bindParam(":proveedor_id", $this->proveedor_id);
-            
-            if($stmt->execute()) {
-                return true;
-            }
-            return false;
-        } catch(PDOException $e) {
+            $resultado = $this->collection->insertOne($documento);
+            return $resultado->getInsertedId();
+        } catch(Exception $e) {
             echo "Error: " . $e->getMessage();
             return false;
         }
     }
 
     public function actualizar() {
-        $query = "UPDATE " . $this->table . " 
-                  SET codigo = :codigo,
-                      nombre = :nombre,
-                      descripcion = :descripcion, 
-                      marca = :marca,
-                      precio_compra = :precio_compra,
-                      precio_venta = :precio_venta,
-                      iva = :iva,
-                      stock_actual = :stock_actual, 
-                      stock_minimo = :stock_minimo, 
-                      categoria_id = :categoria_id, 
-                      proveedor_id = :proveedor_id
-                  WHERE id = :id";
-        
         try {
-            $stmt = $this->conn->prepare($query);
+            $actualizacion = [
+                '$set' => [
+                    'codigo' => htmlspecialchars(strip_tags($this->codigo)),
+                    'nombre' => htmlspecialchars(strip_tags($this->nombre)),
+                    'descripcion' => htmlspecialchars(strip_tags($this->descripcion)),
+                    'marca' => htmlspecialchars(strip_tags($this->marca)),
+                    'precio_compra' => (float)$this->precio_compra,
+                    'precio_venta' => (float)$this->precio_venta,
+                    'iva' => (float)$this->iva,
+                    'stock_actual' => (int)$this->stock_actual,
+                    'stock_minimo' => (int)$this->stock_minimo,
+                    'categoria_id' => $this->categoria_id ? new MongoDB\BSON\ObjectId($this->categoria_id) : null,
+                    'proveedor_id' => $this->proveedor_id ? new MongoDB\BSON\ObjectId($this->proveedor_id) : null,
+                    'fecha_actualizacion' => new MongoDB\BSON\UTCDateTime()
+                ]
+            ];
             
-            $this->codigo = htmlspecialchars(strip_tags($this->codigo));
-            $this->nombre = htmlspecialchars(strip_tags($this->nombre));
-            $this->descripcion = htmlspecialchars(strip_tags($this->descripcion));
-            $this->marca = htmlspecialchars(strip_tags($this->marca));
+            $resultado = $this->collection->updateOne(
+                ['_id' => new MongoDB\BSON\ObjectId($this->id)],
+                $actualizacion
+            );
             
-            $stmt->bindParam(":codigo", $this->codigo);
-            $stmt->bindParam(":nombre", $this->nombre);
-            $stmt->bindParam(":descripcion", $this->descripcion);
-            $stmt->bindParam(":marca", $this->marca);
-            $stmt->bindParam(":precio_compra", $this->precio_compra);
-            $stmt->bindParam(":precio_venta", $this->precio_venta);
-            $stmt->bindParam(":iva", $this->iva);
-            $stmt->bindParam(":stock_actual", $this->stock_actual);
-            $stmt->bindParam(":stock_minimo", $this->stock_minimo);
-            $stmt->bindParam(":categoria_id", $this->categoria_id);
-            $stmt->bindParam(":proveedor_id", $this->proveedor_id);
-            $stmt->bindParam(":id", $this->id);
-            
-            if($stmt->execute()) {
-                return true;
-            }
-            return false;
-        } catch(PDOException $e) {
+            return $resultado->getModifiedCount() > 0;
+        } catch(Exception $e) {
             echo "Error: " . $e->getMessage();
             return false;
         }
     }
 
     public function eliminar() {
-        $query = "DELETE FROM " . $this->table . " WHERE id = :id";
-        
         try {
-            $stmt = $this->conn->prepare($query);
-            $stmt->bindParam(":id", $this->id);
-            
-            if($stmt->execute()) {
-                return true;
-            }
-            return false;
-        } catch(PDOException $e) {
+            $resultado = $this->collection->deleteOne(['_id' => new MongoDB\BSON\ObjectId($this->id)]);
+            return $resultado->getDeletedCount() > 0;
+        } catch(Exception $e) {
             echo "Error: " . $e->getMessage();
             return false;
         }
     }
 
     public function actualizarStock($cantidad, $tipo) {
-        if($tipo == 'entrada') {
-            $query = "UPDATE " . $this->table . " 
-                      SET stock_actual = stock_actual + :cantidad 
-                      WHERE id = :id";
-        } else if($tipo == 'salida') {
-            $query = "UPDATE " . $this->table . " 
-                      SET stock_actual = stock_actual - :cantidad 
-                      WHERE id = :id AND stock_actual >= :cantidad";
-        } else {
-            return false;
-        }
-        
         try {
-            $stmt = $this->conn->prepare($query);
-            $stmt->bindParam(":cantidad", $cantidad);
-            $stmt->bindParam(":id", $this->id);
-            
-            if($stmt->execute() && $stmt->rowCount() > 0) {
-                return true;
+            if ($tipo == 'entrada') {
+                $actualizacion = ['$inc' => ['stock_actual' => (int)$cantidad]];
+            } elseif ($tipo == 'salida') {
+                $producto = $this->collection->findOne(['_id' => new MongoDB\BSON\ObjectId($this->id)]);
+                if (!$producto || $producto['stock_actual'] < $cantidad) {
+                    return false;
+                }
+                $actualizacion = ['$inc' => ['stock_actual' => -(int)$cantidad]];
+            } else {
+                return false;
             }
-            return false;
-        } catch(PDOException $e) {
+            
+            $resultado = $this->collection->updateOne(
+                ['_id' => new MongoDB\BSON\ObjectId($this->id)],
+                $actualizacion
+            );
+            
+            return $resultado->getModifiedCount() > 0;
+        } catch(Exception $e) {
             echo "Error: " . $e->getMessage();
             return false;
         }
     }
 
     public function obtenerStockBajo() {
-        $query = "SELECT * FROM vista_productos_stock WHERE estado_stock IN ('Sin stock', 'Stock bajo')";
-        
         try {
-            $stmt = $this->conn->prepare($query);
-            $stmt->execute();
-            return $stmt;
-        } catch(PDOException $e) {
+            $pipeline = [
+                [
+                    '$match' => [
+                        '$expr' => ['$lte' => ['$stock_actual', '$stock_minimo']]
+                    ]
+                ],
+                [
+                    '$lookup' => [
+                        'from' => 'categorias',
+                        'localField' => 'categoria_id',
+                        'foreignField' => '_id',
+                        'as' => 'categoria_info'
+                    ]
+                ],
+                [
+                    '$lookup' => [
+                        'from' => 'proveedores',
+                        'localField' => 'proveedor_id',
+                        'foreignField' => '_id',
+                        'as' => 'proveedor_info'
+                    ]
+                ],
+                [
+                    '$addFields' => [
+                        'categoria' => ['$arrayElemAt' => ['$categoria_info.nombre', 0]],
+                        'proveedor' => ['$arrayElemAt' => ['$proveedor_info.nombre', 0]],
+                        'telefono_proveedor' => ['$arrayElemAt' => ['$proveedor_info.telefono', 0]],
+                        'estado_stock' => [
+                            '$cond' => [
+                                'if' => ['$eq' => ['$stock_actual', 0]],
+                                'then' => 'Sin stock',
+                                'else' => [
+                                    '$cond' => [
+                                        'if' => ['$lt' => ['$stock_actual', '$stock_minimo']],
+                                        'then' => 'Stock bajo',
+                                        'else' => 'En mínimo'
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                ['$sort' => ['stock_actual' => 1]]
+            ];
+            
+            $cursor = $this->collection->aggregate($pipeline);
+            return iterator_to_array($cursor);
+        } catch(Exception $e) {
             echo "Error: " . $e->getMessage();
             return false;
         }

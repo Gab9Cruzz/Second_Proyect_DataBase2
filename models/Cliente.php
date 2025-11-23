@@ -1,8 +1,8 @@
 <?php
 
 class Cliente {
-    private $conn;
-    private $table = "clientes";
+    private $db;
+    private $collection;
 
     public $id;
     public $tipo_identificacion;
@@ -15,148 +15,128 @@ class Cliente {
     public $ciudad;
     public $provincia;
 
-    public function __construct($db) {
-        $this->conn = $db;
+    public function __construct($database) {
+        $this->db = $database;
+        $this->collection = $this->db->selectCollection('clientes');
     }
 
     public function obtenerTodos() {
-        $query = "SELECT * FROM " . $this->table . " ORDER BY nombres, apellidos ASC";
-        
         try {
-            $stmt = $this->conn->prepare($query);
-            $stmt->execute();
-            return $stmt;
-        } catch(PDOException $e) {
+            $cursor = $this->collection->find(
+                [],
+                ['sort' => ['nombres' => 1, 'apellidos' => 1]]
+            );
+            return iterator_to_array($cursor);
+        } catch(Exception $e) {
             echo "Error: " . $e->getMessage();
             return false;
         }
     }
 
     public function obtenerPorId() {
-        $query = "SELECT * FROM " . $this->table . " WHERE id = :id LIMIT 1";
-        
         try {
-            $stmt = $this->conn->prepare($query);
-            $stmt->bindParam(":id", $this->id);
-            $stmt->execute();
+            $documento = $this->collection->findOne(['_id' => new MongoDB\BSON\ObjectId($this->id)]);
             
-            $row = $stmt->fetch();
-            if($row) {
-                $this->tipo_identificacion = $row['tipo_identificacion'];
-                $this->numero_identificacion = $row['numero_identificacion'];
-                $this->nombres = $row['nombres'];
-                $this->apellidos = $row['apellidos'];
-                $this->telefono = $row['telefono'];
-                $this->email = $row['email'];
-                $this->direccion = $row['direccion'];
-                $this->ciudad = $row['ciudad'];
-                $this->provincia = $row['provincia'];
+            if ($documento) {
+                $this->tipo_identificacion = $documento['tipo_identificacion'] ?? '';
+                $this->numero_identificacion = $documento['numero_identificacion'] ?? '';
+                $this->nombres = $documento['nombres'] ?? '';
+                $this->apellidos = $documento['apellidos'] ?? '';
+                $this->telefono = $documento['telefono'] ?? '';
+                $this->email = $documento['email'] ?? '';
+                $this->direccion = $documento['direccion'] ?? '';
+                $this->ciudad = $documento['ciudad'] ?? '';
+                $this->provincia = $documento['provincia'] ?? '';
                 return true;
             }
             return false;
-        } catch(PDOException $e) {
+        } catch(Exception $e) {
             echo "Error: " . $e->getMessage();
             return false;
         }
     }
 
-    public function crear() {
-        $query = "INSERT INTO " . $this->table . " 
-                  (tipo_identificacion, numero_identificacion, nombres, apellidos, telefono, email, direccion, ciudad, provincia) 
-                  VALUES 
-                  (:tipo_identificacion, :numero_identificacion, :nombres, :apellidos, :telefono, :email, :direccion, :ciudad, :provincia)";
-        
+    public function buscarPorNombre($nombre) {
         try {
-            $stmt = $this->conn->prepare($query);
+            $cursor = $this->collection->find([
+                '$or' => [
+                    ['nombres' => new MongoDB\BSON\Regex($nombre, 'i')],
+                    ['apellidos' => new MongoDB\BSON\Regex($nombre, 'i')],
+                    ['numero_identificacion' => new MongoDB\BSON\Regex($nombre, 'i')],
+                    ['$expr' => [
+                        '$regexMatch' => [
+                            'input' => ['$concat' => ['$nombres', ' ', '$apellidos']],
+                            'regex' => $nombre,
+                            'options' => 'i'
+                        ]
+                    ]]
+                ]
+            ]);
             
-            $this->numero_identificacion = htmlspecialchars(strip_tags($this->numero_identificacion));
-            $this->nombres = htmlspecialchars(strip_tags($this->nombres));
-            $this->apellidos = htmlspecialchars(strip_tags($this->apellidos));
-            $this->telefono = htmlspecialchars(strip_tags($this->telefono));
-            $this->email = htmlspecialchars(strip_tags($this->email));
-            $this->direccion = htmlspecialchars(strip_tags($this->direccion));
-            $this->ciudad = htmlspecialchars(strip_tags($this->ciudad));
-            $this->provincia = htmlspecialchars(strip_tags($this->provincia));
+            return iterator_to_array($cursor);
+        } catch(Exception $e) {
+            echo "Error al buscar clientes: " . $e->getMessage();
+            return [];
+        }
+    }
+
+    public function crear() {
+        try {
+            $documento = [
+                'tipo_identificacion' => $this->tipo_identificacion,
+                'numero_identificacion' => htmlspecialchars(strip_tags($this->numero_identificacion)),
+                'nombres' => htmlspecialchars(strip_tags($this->nombres)),
+                'apellidos' => htmlspecialchars(strip_tags($this->apellidos)),
+                'telefono' => htmlspecialchars(strip_tags($this->telefono)),
+                'email' => htmlspecialchars(strip_tags($this->email)),
+                'direccion' => htmlspecialchars(strip_tags($this->direccion)),
+                'ciudad' => htmlspecialchars(strip_tags($this->ciudad)),
+                'provincia' => htmlspecialchars(strip_tags($this->provincia)),
+                'fecha_registro' => new MongoDB\BSON\UTCDateTime()
+            ];
             
-            $stmt->bindParam(":tipo_identificacion", $this->tipo_identificacion);
-            $stmt->bindParam(":numero_identificacion", $this->numero_identificacion);
-            $stmt->bindParam(":nombres", $this->nombres);
-            $stmt->bindParam(":apellidos", $this->apellidos);
-            $stmt->bindParam(":telefono", $this->telefono);
-            $stmt->bindParam(":email", $this->email);
-            $stmt->bindParam(":direccion", $this->direccion);
-            $stmt->bindParam(":ciudad", $this->ciudad);
-            $stmt->bindParam(":provincia", $this->provincia);
-            
-            if($stmt->execute()) {
-                $this->id = $this->conn->lastInsertId();
-                return true;
-            }
-            return false;
-        } catch(PDOException $e) {
+            $resultado = $this->collection->insertOne($documento);
+            $this->id = (string)$resultado->getInsertedId();
+            return true;
+        } catch(Exception $e) {
             echo "Error: " . $e->getMessage();
             return false;
         }
     }
 
     public function actualizar() {
-        $query = "UPDATE " . $this->table . " 
-                  SET tipo_identificacion = :tipo_identificacion,
-                      numero_identificacion = :numero_identificacion,
-                      nombres = :nombres,
-                      apellidos = :apellidos,
-                      telefono = :telefono,
-                      email = :email,
-                      direccion = :direccion,
-                      ciudad = :ciudad,
-                      provincia = :provincia
-                  WHERE id = :id";
-        
         try {
-            $stmt = $this->conn->prepare($query);
+            $actualizacion = [
+                '$set' => [
+                    'tipo_identificacion' => $this->tipo_identificacion,
+                    'numero_identificacion' => htmlspecialchars(strip_tags($this->numero_identificacion)),
+                    'nombres' => htmlspecialchars(strip_tags($this->nombres)),
+                    'apellidos' => htmlspecialchars(strip_tags($this->apellidos)),
+                    'telefono' => htmlspecialchars(strip_tags($this->telefono)),
+                    'email' => htmlspecialchars(strip_tags($this->email)),
+                    'direccion' => htmlspecialchars(strip_tags($this->direccion)),
+                    'ciudad' => htmlspecialchars(strip_tags($this->ciudad)),
+                    'provincia' => htmlspecialchars(strip_tags($this->provincia))
+                ]
+            ];
             
-            $this->numero_identificacion = htmlspecialchars(strip_tags($this->numero_identificacion));
-            $this->nombres = htmlspecialchars(strip_tags($this->nombres));
-            $this->apellidos = htmlspecialchars(strip_tags($this->apellidos));
-            $this->telefono = htmlspecialchars(strip_tags($this->telefono));
-            $this->email = htmlspecialchars(strip_tags($this->email));
-            $this->direccion = htmlspecialchars(strip_tags($this->direccion));
-            $this->ciudad = htmlspecialchars(strip_tags($this->ciudad));
-            $this->provincia = htmlspecialchars(strip_tags($this->provincia));
+            $resultado = $this->collection->updateOne(
+                ['_id' => new MongoDB\BSON\ObjectId($this->id)],
+                $actualizacion
+            );
             
-            $stmt->bindParam(":tipo_identificacion", $this->tipo_identificacion);
-            $stmt->bindParam(":numero_identificacion", $this->numero_identificacion);
-            $stmt->bindParam(":nombres", $this->nombres);
-            $stmt->bindParam(":apellidos", $this->apellidos);
-            $stmt->bindParam(":telefono", $this->telefono);
-            $stmt->bindParam(":email", $this->email);
-            $stmt->bindParam(":direccion", $this->direccion);
-            $stmt->bindParam(":ciudad", $this->ciudad);
-            $stmt->bindParam(":provincia", $this->provincia);
-            $stmt->bindParam(":id", $this->id);
-            
-            if($stmt->execute()) {
-                return true;
-            }
-            return false;
-        } catch(PDOException $e) {
+            return $resultado->getModifiedCount() > 0;
+        } catch(Exception $e) {
             echo "Error: " . $e->getMessage();
             return false;
         }
     }
 
     public function eliminar() {
-        $query = "DELETE FROM " . $this->table . " WHERE id = :id";
-        
         try {
-            $stmt = $this->conn->prepare($query);
-            $stmt->bindParam(":id", $this->id);
-            
-            if($stmt->execute()) {
-                return true;
-            }
-            return false;
-        } catch(PDOException $e) {
+            $resultado = $this->collection->deleteOne(['_id' => new MongoDB\BSON\ObjectId($this->id)]);
+            return $resultado->getDeletedCount() > 0;
+        } catch(Exception $e) {
             echo "Error: " . $e->getMessage();
             return false;
         }

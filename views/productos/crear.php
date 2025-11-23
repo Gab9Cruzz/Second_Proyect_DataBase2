@@ -139,14 +139,14 @@ $proveedores = $proveedor->obtenerTodos();
                             <select class="form-select" id="categoria_id" name="categoria_id" required>
                                 <option value="">Seleccione una categoría...</option>
                                 <?php 
-                                if($categorias):
-                                    while($cat = $categorias->fetch()): 
+                                if($categorias && is_array($categorias)):
+                                    foreach($categorias as $cat): 
                                 ?>
-                                    <option value="<?php echo $cat['id']; ?>">
+                                    <option value="<?php echo (string)$cat['_id']; ?>">
                                         <?php echo htmlspecialchars($cat['nombre']); ?>
                                     </option>
                                 <?php 
-                                    endwhile;
+                                    endforeach;
                                 endif;
                                 ?>
                             </select>
@@ -156,14 +156,14 @@ $proveedores = $proveedor->obtenerTodos();
                             <select class="form-select" id="proveedor_id" name="proveedor_id">
                                 <option value="">Sin proveedor</option>
                                 <?php 
-                                if($proveedores):
-                                    while($prov = $proveedores->fetch()): 
+                                if($proveedores && is_array($proveedores)):
+                                    foreach($proveedores as $prov): 
                                 ?>
-                                    <option value="<?php echo $prov['id']; ?>">
+                                    <option value="<?php echo (string)$prov['_id']; ?>">
                                         <?php echo htmlspecialchars($prov['nombre']); ?>
                                     </option>
                                 <?php 
-                                    endwhile;
+                                    endforeach;
                                 endif;
                                 ?>
                             </select>

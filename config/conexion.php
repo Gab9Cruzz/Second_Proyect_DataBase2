@@ -1,31 +1,28 @@
 <?php
+require_once __DIR__ . '/../vendor/autoload.php';
 
 class Conexion {
-    private $host = "localhost";
+    private $host = "mongodb://localhost:27017";
     private $db_name = "inventario_tienda";
-    private $username = "root";
-    private $password = "";
-    private $conn;
+    private $client;
+    private $database;
 
     public function getConnection() {
-        $this->conn = null;
-
         try {
-            $this->conn = new PDO(
-                "mysql:host=" . $this->host . ";dbname=" . $this->db_name . ";charset=utf8mb4",
-                $this->username,
-                $this->password
-            );
-            
-            $this->conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-            $this->conn->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
-            
-        } catch(PDOException $e) {
-            echo "Error de conexión: " . $e->getMessage();
+            $this->client = new MongoDB\Client($this->host);
+            $this->database = $this->client->selectDatabase($this->db_name);
+            return $this->database;
+        } catch(Exception $e) {
+            echo "Error de conexión MongoDB: " . $e->getMessage();
             return null;
         }
+    }
 
-        return $this->conn;
+    public function getClient() {
+        if (!$this->client) {
+            $this->getConnection();
+        }
+        return $this->client;
     }
 }
 ?>

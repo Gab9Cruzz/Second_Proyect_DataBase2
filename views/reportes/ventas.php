@@ -4,11 +4,14 @@ date_default_timezone_set('America/Guayaquil');
 
 require_once '../../config/auth.php';
 require_once '../../config/conexion.php';
+require_once '../../models/FacturaVenta.php';
 
 requierePermiso('reportes_ventas');
 
 $database = new Conexion();
 $db = $database->getConnection();
+
+$factura = new FacturaVenta($db);
 
 $fecha_inicio = isset($_GET['fecha_inicio']) ? $_GET['fecha_inicio'] : date('Y-m-01');
 $fecha_fin = isset($_GET['fecha_fin']) ? $_GET['fecha_fin'] : date('Y-m-d');
@@ -17,18 +20,8 @@ $result = null;
 $estadisticas = null;
 
 if(isset($_GET['generar'])) {
-    $query = "CALL sp_reporte_ventas_periodo(:fecha_inicio, :fecha_fin)";
-    $stmt = $db->prepare($query);
-    $stmt->bindParam(':fecha_inicio', $fecha_inicio);
-    $stmt->bindParam(':fecha_fin', $fecha_fin);
-    $stmt->execute();
-    
-    $result = $stmt->fetchAll(PDO::FETCH_ASSOC);
-    
-    $stmt->nextRowset();
-    $estadisticas = $stmt->fetch(PDO::FETCH_ASSOC);
-    
-    $stmt->closeCursor();
+    $result = $factura->obtenerPorFechas($fecha_inicio, $fecha_fin);
+    $estadisticas = $factura->obtenerEstadisticasPorFechas($fecha_inicio, $fecha_fin);
 }
 ?>
 
@@ -179,26 +172,15 @@ if(isset($_GET['generar'])) {
                                     $contador = 0;
                                     foreach($result as $row): 
                                         $contador++;
-                                        
-                                        // Contar items de la factura
-                                        $queryCount = "SELECT COUNT(*) as cantidad_items, f.id 
-                                                      FROM detalle_factura df
-                                                      INNER JOIN facturas_venta f ON df.factura_id = f.id
-                                                      WHERE f.numero_factura = :numero_factura
-                                                      GROUP BY f.id";
-                                        $stmtCount = $db->prepare($queryCount);
-                                        $stmtCount->bindParam(':numero_factura', $row['numero_factura']);
-                                        $stmtCount->execute();
-                                        $countData = $stmtCount->fetch(PDO::FETCH_ASSOC);
-                                        $stmtCount->closeCursor();
-                                        
-                                        $cantidad_items = $countData ? $countData['cantidad_items'] : 0;
-                                        $id_factura = $countData ? $countData['id'] : $contador;
+                                        $cantidad_items = count($row['detalles'] ?? []);
+                                        $id_factura = (string)$row['_id'];
+                                        $fecha_mongo = $row['fecha_creacion'];
+                                        $fecha_formateada = $fecha_mongo->toDateTime()->format('d/m/Y H:i');
                                     ?>
                                         <tr>
                                             <td><strong><?php echo htmlspecialchars($row['numero_factura']); ?></strong></td>
-                                            <td><?php echo date('d/m/Y H:i', strtotime($row['fecha_creacion'])); ?></td>
-                                            <td><?php echo htmlspecialchars($row['cliente'] ?? 'Cliente genérico'); ?></td>
+                                            <td><?php echo $fecha_formateada; ?></td>
+                                            <td><?php echo htmlspecialchars($row['cliente_nombre'] ?? 'Cliente genérico'); ?></td>
                                             <td>
                                                 <span class="badge bg-info">
                                                     <?php echo htmlspecialchars(ucwords(str_replace('_', ' ', $row['forma_pago']))); ?>
@@ -209,32 +191,22 @@ if(isset($_GET['generar'])) {
                                             <td class="text-center">
                                                 <button class="btn btn-sm btn-primary btn-toggle-detalle" type="button" 
                                                         data-bs-toggle="collapse" 
-                                                        data-bs-target="#detalle<?php echo $id_factura; ?>" 
+                                                        data-bs-target="#detalle<?php echo $contador; ?>" 
                                                         aria-expanded="false" 
-                                                        aria-controls="detalle<?php echo $id_factura; ?>">
+                                                        aria-controls="detalle<?php echo $contador; ?>">
                                                     <i class="bi bi-eye"></i> <span class="btn-text">Ver</span>
                                                 </button>
                                             </td>
                                         </tr>
                                         <tr>
                                             <td colspan="7" class="p-0 border-0">
-                                                <div class="collapse" id="detalle<?php echo $id_factura; ?>">
+                                                <div class="collapse" id="detalle<?php echo $contador; ?>">
                                                     <div class="p-3 bg-light border">
                                                         <h6 class="mb-3">
                                                             <i class="bi bi-box-seam"></i> Productos en Factura <?php echo htmlspecialchars($row['numero_factura']); ?>
                                                         </h6>
                                                         <?php 
-                                                        // Cargar detalles aquí dentro del collapse
-                                                        $queryDetalle = "SELECT df.*, p.nombre AS producto, p.marca 
-                                                                        FROM detalle_factura df
-                                                                        INNER JOIN productos p ON df.producto_id = p.id
-                                                                        INNER JOIN facturas_venta f ON df.factura_id = f.id
-                                                                        WHERE f.numero_factura = :numero_factura";
-                                                        $stmtDetalle = $db->prepare($queryDetalle);
-                                                        $stmtDetalle->bindParam(':numero_factura', $row['numero_factura']);
-                                                        $stmtDetalle->execute();
-                                                        $detalles = $stmtDetalle->fetchAll(PDO::FETCH_ASSOC);
-                                                        $stmtDetalle->closeCursor();
+                                                        $detalles = $row['detalles'] ?? [];
                                                         
                                                         if(count($detalles) > 0): 
                                                         ?>
@@ -262,7 +234,7 @@ if(isset($_GET['generar'])) {
                                                                         $total_general += $det['total'];
                                                                     ?>
                                                                     <tr>
-                                                                        <td><?php echo htmlspecialchars($det['producto']); ?></td>
+                                                                        <td><?php echo htmlspecialchars($det['producto_nombre']); ?></td>
                                                                         <td><span class="badge bg-secondary"><?php echo htmlspecialchars($det['marca']); ?></span></td>
                                                                         <td class="text-center"><strong><?php echo $det['cantidad']; ?></strong></td>
                                                                         <td class="text-end">$ <?php echo number_format($det['precio_unitario'], 2); ?></td>

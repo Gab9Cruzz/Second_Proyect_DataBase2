@@ -1,434 +1,873 @@
-# 🏪 Sistema de Inventario para Tienda de Ropa# 🏪 Sistema de Inventario para Tienda de Ropa
+﻿# 🏪 Sistema de Inventario para Tienda de Ropa
+
+Sistema web completo para administrar el inventario y las ventas de una tienda de ropa, desarrollado en **PHP 8.2** con **MongoDB 7** como base de datos principal.
+
+Este proyecto nació originalmente con **MySQL + PDO** y fue migrado a **MongoDB**. En esta versión toda la lógica de negocio está adaptada a una base de datos NoSQL, manteniendo el mismo alcance funcional.
+
+> Si quieres ver detalles técnicos de la base de datos y agregaciones, revisa `DOCUMENTACION_MONGODB.md`.
+> Si quieres entender las diferencias entre la versión MySQL y la versión MongoDB, revisa `COMPARACION_MONGODB_MYSQL.md`.
+
+---
+
+## 📊 Información General
 
 
 
-**País**: Ecuador 🇪🇨  
+**Backend:** PHP 8.2.12  
 
-**Moneda**: USD ($)  
+**Base de datos:** MongoDB 7.0+ (instancia local, sin replica set)
 
-**IVA**: 15%  **Versión**: 3.0 COMPLETA CON AUTENTICACIÓN  ## Ecuador - USD ($) - IVA 15%
+**Driver PHP:** mongodb/mongodb 1.19.1  
 
-**Base de Datos**: MySQL 8.0  
+**Servidor web:** Apache (XAMPP en Windows)
 
-**Backend**: PHP 8.2 con PDO  **Ecuador** 🇪🇨 - USD ($) - IVA 15%  
+**Frontend:** Bootstrap 5.3  
 
-**Frontend**: Bootstrap 5.3  
+**País objetivo:** Ecuador 🇪🇨  
 
-**Versión**: 2.0 COMPLETA  **Base de Datos**: MySQL 8.0  ## Ecuador - USD ($) - IVA 15%
+**Moneda:** USD ($)  
+
+**IVA estándar:** 15%  
+
+**Versión actual:** 3.0 (MongoDB, con autenticación y permisos)
+
+---
+
+## ✨ Módulos y Funcionalidades
+
+
+
+### 🔐 Sistema de Autenticación**Versión**: 2.0 COMPLETA  **Base de Datos**: MySQL 8.0  ## Ecuador - USD ($) - IVA 15%
+
+- Login obligatorio con control de sesiones PHP
+
+- **Rol Admin**: Acceso total a todos los módulos**Fecha**: Octubre 2025
+
+- **Rol Vendedor**: Acceso limitado (crear productos, clientes y ventas)
+
+- Protección por permisos en cada vista**Backend**: PHP 8.2 con PDO  
+
+- Cierre de sesión seguro
+
+---
+
+### 📦 Gestión de Inventario
+
+- CRUD completo de productos (marca, precio USD, IVA 15%, stock)**Frontend**: Bootstrap 5.3  **Versión**: 2.0 COMPLETA  
+
+- CRUD completo de clientes (identificación Ecuador: cédula/RUC/pasaporte)
+
+- Categorías y proveedores## 📋 Descripción
+
+- Control de stock mínimo con alertas visuales
 
 **Fecha**: Octubre 2025
 
-**Backend**: PHP 8.2 con PDO  
+### 🛒 Sistema de Ventas
 
----
+- Generación de ventas con múltiples productosSistema web desarrollado en PHP puro y MySQL para gestionar el inventario de una tienda de ropa. Cumple con el requerimiento académico de **2 pantallas de ingreso + 2 de actualización + 2 de reportes**.
 
-**Frontend**: Bootstrap 5.3  **Versión**: 2.0 COMPLETA  
+- Transacciones ACID multi-documento
 
-## 📋 Descripción
+- Cálculo automático de IVA 15%**Base de Datos**: MySQL 8.0  Sistema web desarrollado en PHP puro y MySQL para gestionar el inventario de una tienda de ropa. Cumple con el requerimiento académico de **2 pantallas de ingreso + 2 de actualización + 2 de reportes**.
 
-**Fecha**: Octubre 2025
+- Métodos de pago locales (efectivo, tarjeta, transferencia)
 
-Sistema web desarrollado en PHP puro y MySQL para gestionar el inventario de una tienda de ropa. Cumple con el requerimiento académico de **2 pantallas de ingreso + 2 de actualización + 2 de reportes**.
+- Actualización automática de inventario---
 
-**Base de Datos**: MySQL 8.0  Sistema web desarrollado en PHP puro y MySQL para gestionar el inventario de una tienda de ropa. Cumple con el requerimiento académico de **2 pantallas de ingreso + 2 de actualización + 2 de reportes**.
 
----
 
----
+### 📊 Reportes---
 
-## ✅ Características Principales
+- Stock bajo mínimo (con Aggregation Framework)
+
+- Ventas por fechas con estadísticas## ✅ Características Principales
+
+- Detalles expandibles de cada factura
 
 **Backend**: PHP 8.x con PDO  
 
-### 📥 Pantallas de Ingreso (2)
+### 🇪🇨 Adaptado para Ecuador
 
-1. **Crear Producto** - Registro de productos con código, nombre, marca, precio USD, IVA 15%, stock## 📋 CARACTERÍSTICAS PRINCIPALES
+- 24 provincias ecuatorianas### 📥 Pantallas de Ingreso (2)
+
+- Tipos de identificación: Cédula (10 dígitos), RUC (13 dígitos), Pasaporte
+
+- IVA 15% (estándar Ecuador)1. **Crear Producto** - Registro de productos con código, nombre, marca, precio USD, IVA 15%, stock## 📋 CARACTERÍSTICAS PRINCIPALES
+
+- Métodos de pago locales
 
 2. **Crear Cliente** - Registro de clientes con identificación Ecuador (cédula/RUC/pasaporte), provincia
 
+---
+
 **Frontend**: Bootstrap 5.3**Versión**: 2.0 COMPLETA  
-
-### ✏️ Pantallas de Actualización (2)
-
-3. **Editar Producto** - Modificación y eliminación de productos### ✅ Sistema de Autenticación y Roles
-
-4. **Editar Cliente** - Modificación y eliminación de clientes
-
-- 🔐 **Login obligatorio** con control de sesiones PHP
-
-### 📊 Pantallas de Reportes (2)
-
-5. **Stock Bajo Mínimo** - Usa **VISTA SQL** para productos críticos- 👨‍💼 **Rol Admin**: Acceso total a todos los módulos
-
-6. **Ventas por Fechas** - Usa **STORED PROCEDURE** con estadísticas
-
-- 🛒 **Rol Vendedor**: Acceso limitado (crear productos, clientes y ventas)---**Fecha**: Octubre 2025  ## 📋 Características Principales
-
-### 🗄️ Base de Datos Avanzada
-
-- ✅ **8 Tablas normalizadas** (3FN): categorias, proveedores, productos, movimientos_inventario, clientes, facturas_venta, detalle_factura, usuarios- 🛡️ **Protección por permisos**: Cada vista verifica autenticación
-
-- ✅ **3 Vistas SQL**: vista_productos_stock, vista_ventas_detalladas, vista_movimientos_inventario
-
-- ✅ **1 Stored Procedure**: sp_reporte_ventas_periodo (retorna 2 conjuntos de resultados)- 🚪 **Cierre de sesión** seguro con destrucción de sesiones
-
-- ✅ **1 Trigger**: trg_restock_automatico (alerta automática de re-stock AFTER UPDATE)
-
-- ✅ **Transacciones SQL**: Control ACID en operaciones críticas- ⚠️ **Página de acceso denegado** cuando no hay permisos
-
-- ✅ **6 Foreign Keys**: Con políticas ON DELETE (SET NULL, CASCADE, RESTRICT)
-
-## 📋 CARACTERÍSTICAS PRINCIPALES**Base de Datos**: MySQL 8.0  
-
-### 🇪🇨 Adaptado para Ecuador
-
-- 💵 **Moneda**: Dólares estadounidenses (USD $)### ✅ 6 Pantallas Funcionales (Requerimiento Académico)
-
-- 🧾 **IVA**: 15% (estándar Ecuador)
-
-- 🆔 **Identificación**: Cédula (10 dígitos), RUC (13 dígitos), Pasaporte- ✅ **2 Pantallas de Ingreso**: Crear productos y clientes
-
-- 🗺️ **Provincias**: 24 provincias ecuatorianas
-
-- 💳 **Métodos de Pago**: Efectivo, Tarjeta Débito, Tarjeta Crédito, Transferencia Bancaria- ✅ **2 Pantallas de Actualización**: Editar productos y clientes (con eliminación)
-
-
-
----- ✅ **2 Pantallas de Reportes**: Stock bajo mínimo y ventas por fechas### ✅ Adaptado para Ecuador**Backend**: PHP 8.x con PDO  - ✅ **2 Pantallas de Ingreso**: Crear productos y clientes
-
-
 
 ## 🚀 Instalación Rápida
 
+### ✏️ Pantallas de Actualización (2)
 
+### ✅ Requisitos Previos
 
-### ✅ Requisitos Previos### ✅ Base de Datos Avanzada- 💵 Moneda: Dólares USD ($)
+- **XAMPP** instalado (Apache + PHP 8.2)3. **Editar Producto** - Modificación y eliminación de productos### ✅ Sistema de Autenticación y Roles
 
-- **XAMPP** instalado (Apache + MySQL + PHP 8.2)
+- **MongoDB 7.0+** instalado y corriendo
 
-- **Navegador web** moderno (Chrome, Firefox, Edge)- 📊 **8 Tablas normalizadas** (3FN)
+- **Composer** instalado4. **Editar Cliente** - Modificación y eliminación de clientes
 
-- **10 minutos** de tu tiempo
+- **Navegador web** moderno (Chrome, Firefox, Edge)
 
-- 👁️ **3 Vistas SQL** para consultas optimizadas
+- 🔐 **Login obligatorio** con control de sesiones PHP
 
 ### 📦 Pasos de Instalación
 
-- ⚙️ **1 Stored Procedure** para reportes complejos
+### 📊 Pantallas de Reportes (2)
 
-#### 1️⃣ Iniciar XAMPP
+#### 1️⃣ Instalar MongoDB
 
-```bash- 🔔 **1 Trigger** para alertas automáticas de re-stock
-
-# Abre XAMPP Control Panel
-
-- Start Apache- 🔒 **Transacciones SQL** con control ACID
-
-- Start MySQL
-
-```- 🗺️ 24 provincias ecuatorianas- ✅ **2 Pantallas de Reportes**: Stock bajo mínimo y ventas por fechas
+Sigue las instrucciones detalladas en: **[INSTALACION_MONGODB.md](INSTALACION_MONGODB.md)**5. **Stock Bajo Mínimo** - Usa **VISTA SQL** para productos críticos- 👨‍💼 **Rol Admin**: Acceso total a todos los módulos
 
 
 
-#### 2️⃣ Copiar el Proyecto### ✅ Adaptado 100% para Ecuador
+#### 2️⃣ Copiar el Proyecto6. **Ventas por Fechas** - Usa **STORED PROCEDURE** con estadísticas
 
 ```bash
 
-# Copia la carpeta del proyecto a:- 💵 **Moneda**: Dólares estadounidenses (USD $)- 💳 Métodos de pago locales
+# Copia la carpeta del proyecto a:- 🛒 **Rol Vendedor**: Acceso limitado (crear productos, clientes y ventas)---**Fecha**: Octubre 2025  ## 📋 Características Principales
 
-C:\xampp\htdocs\Proyecto_PHP\
+C:\xampp\htdocs\Segundo_Proyecto\
 
-```- 🧾 **IVA**: 15% (estándar Ecuador)
-
-
-
-La estructura debe quedar:- 🆔 **Identificación**: Cédula (10 dígitos), RUC (13 dígitos), Pasaporte---- ✅ Base de datos normalizada (3FN) con 8 tablas
-
-```
-
-C:\xampp\htdocs\Proyecto_PHP\index.php- 🗺️ **Provincias**: 24 provincias ecuatorianas
-
-C:\xampp\htdocs\Proyecto_PHP\config\conexion.php
-
-C:\xampp\htdocs\Proyecto_PHP\models\- 💳 **Métodos de Pago**: Efectivo, Tarjeta Débito/Crédito, Transferencia, Cheque### ✅ Funcionalidades
-
-C:\xampp\htdocs\Proyecto_PHP\views\
-
-C:\xampp\htdocs\Proyecto_PHP\sql\inventario_tienda_COMPLETO.sql
-
-```
-
----- 📦 Gestión de productos (con marca e IVA)- ✅ **Vistas SQL (2)**: Consultas complejas simplificadas
-
-#### 3️⃣ Crear Base de Datos
-
-1. Abre tu navegador: `http://localhost/phpmyadmin`
-
-2. Clic en **"Nuevo"** (panel izquierdo)
-
-3. Nombre: `inventario_tienda`## 👥 USUARIOS DEL SISTEMA- 👥 Gestión de clientes (con datos Ecuador)
-
-4. Cotejamiento: `utf8mb4_unicode_ci`
-
-5. Clic en **"Crear"**
+```### 🗄️ Base de Datos Avanzada
 
 
 
-#### 4️⃣ Importar SQL### 🔑 Credenciales de Acceso- 🛒 Generación de ventas## 📋 CARACTERÍSTICAS PRINCIPALES- ✅ **Stored Procedures (1)**: Reporte de ventas optimizado
+#### 3️⃣ Instalar Dependencias- ✅ **8 Tablas normalizadas** (3FN): categorias, proveedores, productos, movimientos_inventario, clientes, facturas_venta, detalle_factura, usuarios- 🛡️ **Protección por permisos**: Cada vista verifica autenticación
 
-1. Selecciona base de datos `inventario_tienda` (panel izquierdo)
+```bash
 
-2. Ve a pestaña **"Importar"**
+cd C:\xampp\htdocs\Segundo_Proyecto- ✅ **3 Vistas SQL**: vista_productos_stock, vista_ventas_detalladas, vista_movimientos_inventario
 
-3. Clic en **"Seleccionar archivo"**
+composer install
 
-4. Navega hasta: `C:\xampp\htdocs\Proyecto_PHP\sql\inventario_tienda_COMPLETO.sql`| Usuario | Contraseña | Rol | Permisos |- 📊 Reportes avanzados SQL
-
-5. Clic en **"Continuar"**
-
-6. Espera mensaje: ✅ **"Importación finalizada correctamente"**|---------|-----------|-----|----------|
+```- ✅ **1 Stored Procedure**: sp_reporte_ventas_periodo (retorna 2 conjuntos de resultados)- 🚪 **Cierre de sesión** seguro con destrucción de sesiones
 
 
 
-#### 5️⃣ Verificar Importación| `admin` | `admin` | Administrador | ✅ Acceso completo (7 módulos) |- 🔔 Alertas automáticas (Trigger)- ✅ **Transacciones SQL**: Control ACID en operaciones críticas
+#### 4️⃣ Inicializar Base de Datos- ✅ **1 Trigger**: trg_restock_automatico (alerta automática de re-stock AFTER UPDATE)
 
-En phpMyAdmin, deberías ver **8 tablas**:
+```bash
 
-- categorias| `vendedor1` | `vendedor` | Vendedor | ⚠️ Acceso limitado (3 módulos) |
-
-- proveedores
-
-- productos- 🗑️ Eliminación con validaciones
-
-- movimientos_inventario
-
-- clientes### 📊 Tabla de Permisos por Rol
-
-- facturas_venta
-
-- detalle_factura### ✅ Adaptado 100% para Ecuador- ✅ Seguridad con PDO y Prepared Statements
-
-- usuarios
-
-| Módulo | Admin | Vendedor |
-
-#### 6️⃣ Acceder al Sistema
-
-Abre tu navegador y ve a:|--------|-------|----------|---
+php mongodb/init_data.php- ✅ **Transacciones SQL**: Control ACID en operaciones críticas- ⚠️ **Página de acceso denegado** cuando no hay permisos
 
 ```
 
-http://localhost/Proyecto_PHP/index.php| 🆕 Crear Producto | ✅ | ✅ |
+- ✅ **6 Foreign Keys**: Con políticas ON DELETE (SET NULL, CASCADE, RESTRICT)
+
+Este script creará:
+
+- ✅ 5 categorías## 📋 CARACTERÍSTICAS PRINCIPALES**Base de Datos**: MySQL 8.0  
+
+- ✅ 3 proveedores
+
+- ✅ 8 productos (incluyendo items con stock bajo)### 🇪🇨 Adaptado para Ecuador
+
+- ✅ 3 clientes
+
+- ✅ 2 usuarios (admin/vendedor)- 💵 **Moneda**: Dólares estadounidenses (USD $)### ✅ 6 Pantallas Funcionales (Requerimiento Académico)
+
+- ✅ 17 índices optimizados
+
+- 🧾 **IVA**: 15% (estándar Ecuador)
+
+#### 5️⃣ Iniciar Servidor
+
+```bash- 🆔 **Identificación**: Cédula (10 dígitos), RUC (13 dígitos), Pasaporte- ✅ **2 Pantallas de Ingreso**: Crear productos y clientes
+
+# Inicia Apache en XAMPP
+
+# Accede a: http://localhost/Segundo_Proyecto/- 🗺️ **Provincias**: 24 provincias ecuatorianas
 
 ```
 
-| ✏️ Editar Producto | ✅ | ❌ |- 💵 **Moneda**: Dólares estadounidenses (USD $)- ✅ Interfaz responsive con Bootstrap 5
+- 💳 **Métodos de Pago**: Efectivo, Tarjeta Débito, Tarjeta Crédito, Transferencia Bancaria- ✅ **2 Pantallas de Actualización**: Editar productos y clientes (con eliminación)
 
-**¡Listo!** Deberías ver la página principal con las 6 pantallas del sistema.
+**Se redirigirá automáticamente al login** 🔐
 
-| 👤 Crear Cliente | ✅ | ✅ |
+
 
 ---
 
-| ✏️ Editar Cliente | ✅ | ❌ |## 🗄️ BASE DE DATOS
+---- ✅ **2 Pantallas de Reportes**: Stock bajo mínimo y ventas por fechas### ✅ Adaptado para Ecuador**Backend**: PHP 8.x con PDO  - ✅ **2 Pantallas de Ingreso**: Crear productos y clientes
 
-## 📂 Estructura del Proyecto
+## 🔑 Credenciales de Acceso
 
-| 🛒 Generar Venta | ✅ | ✅ |
 
-```
 
-Proyecto_PHP/| 📊 Reporte Ventas | ✅ | ❌ |- 🧾 **IVA**: 15% (estándar Ecuador)- ✅ Gestión de múltiples teléfonos por cliente
+### Usuarios del Sistema
+
+## 🚀 Instalación Rápida
+
+| Usuario | Contraseña | Rol | Permisos |
+
+|---------|-----------|-----|----------|
+
+| `admin` | `admin` | Administrador | ✅ Acceso completo (todos los módulos) |
+
+| `vendedor` | `vendedor` | Vendedor | ⚠️ Acceso limitado (crear productos/clientes/ventas) |### ✅ Requisitos Previos### ✅ Base de Datos Avanzada- 💵 Moneda: Dólares USD ($)
+
+
+
+### Tabla de Permisos por Rol- **XAMPP** instalado (Apache + MySQL + PHP 8.2)
+
+
+
+| Módulo | Admin | Vendedor |- **Navegador web** moderno (Chrome, Firefox, Edge)- 📊 **8 Tablas normalizadas** (3FN)
+
+|--------|-------|----------|
+
+| 🆕 Crear Producto | ✅ | ✅ |- **10 minutos** de tu tiempo
+
+| ✏️ Editar Producto | ✅ | ❌ |
+
+| 👤 Crear Cliente | ✅ | ✅ |- 👁️ **3 Vistas SQL** para consultas optimizadas
+
+| ✏️ Editar Cliente | ✅ | ❌ |
+
+| 🛒 Generar Venta | ✅ | ✅ |### 📦 Pasos de Instalación
+
+| 📊 Reporte Ventas | ✅ | ❌ |
+
+| ⚠️ Reporte Stock Mínimo | ✅ | ❌ |- ⚙️ **1 Stored Procedure** para reportes complejos
+
+
+
+---#### 1️⃣ Iniciar XAMPP
+
+
+
+## 📂 Estructura del Proyecto```bash- 🔔 **1 Trigger** para alertas automáticas de re-stock
+
+
+
+```# Abre XAMPP Control Panel
+
+Segundo_Proyecto/
+
+│- Start Apache- 🔒 **Transacciones SQL** con control ACID
+
+├── 📁 auth/                           # Autenticación
+
+│   ├── login.php                      # Inicio de sesión- Start MySQL
+
+│   ├── logout.php                     # Cerrar sesión
+
+│   └── sin_permiso.php                # Acceso denegado```- 🗺️ 24 provincias ecuatorianas- ✅ **2 Pantallas de Reportes**: Stock bajo mínimo y ventas por fechas
 
 │
 
-├── sql/| ⚠️ Reporte Stock Mínimo | ✅ | ❌ |
+├── 📁 config/                         # Configuración
 
-│   └── inventario_tienda_COMPLETO.sql  ⭐ Archivo SQL único
+│   ├── auth.php                       # Funciones de autenticación
 
-│### Estructura
-
-├── config/
-
-│   └── conexion.php                     Conexión PDO a MySQL- **8 Tablas**: categorias, proveedores, productos, movimientos_inventario, clientes, facturas_venta, detalle_factura, usuarios
+│   └── conexion.php                   # Conexión MongoDB Client#### 2️⃣ Copiar el Proyecto### ✅ Adaptado 100% para Ecuador
 
 │
 
-├── models/- **3 Vistas SQL**: vista_productos_stock, vista_ventas_detalladas, vista_movimientos_inventario
+├── 📁 models/                         # Modelos (Lógica de negocio)```bash
 
-│   ├── Cliente.php                      (con campos Ecuador)
+│   ├── Usuario.php                    # Gestión de usuarios y permisos
 
-│   ├── Producto.php                     (con marca e IVA)### ✅ Requisitos Previos
+│   ├── Producto.php                   # Gestión de productos# Copia la carpeta del proyecto a:- 💵 **Moneda**: Dólares estadounidenses (USD $)- 💳 Métodos de pago locales
 
-│   ├── FacturaVenta.php                 (con transacciones)
+│   ├── Cliente.php                    # Gestión de clientes
 
-│   ├── Categoria.php- **XAMPP** instalado (Apache + MySQL + PHP 8.2)- **1 Stored Procedure**: sp_reporte_ventas_fechas- 🗺️ **Provincias**: 24 provincias ecuatorianas## 🛠️ Tecnologías Utilizadas
+│   ├── FacturaVenta.php               # Gestión de ventas (con transacciones)C:\xampp\htdocs\Proyecto_PHP\
 
-│   ├── Proveedor.php
+│   ├── Categoria.php                  # Categorías
 
-│   └── MovimientoInventario.php- **Navegador web** moderno (Chrome, Firefox, Edge)
+│   ├── Proveedor.php                  # Proveedores```- 🧾 **IVA**: 15% (estándar Ecuador)
+
+│   └── MovimientoInventario.php       # Movimientos de stock
 
 │
 
-├── views/- **10 minutos** de tu tiempo- **1 Trigger**: tr_restock_producto (alerta automática)
+├── 📁 views/                          # Vistas (Interfaz)
 
-│   ├── productos/
+│   ├── productos/La estructura debe quedar:- 🆔 **Identificación**: Cédula (10 dígitos), RUC (13 dígitos), Pasaporte---- ✅ Base de datos normalizada (3FN) con 8 tablas
 
-│   │   ├── crear.php                    ✅ INGRESO: Crear producto
+│   │   ├── crear.php                  # [Admin + Vendedor]
 
-│   │   └── editar.php                   ✅ ACTUALIZACIÓN: Editar producto
-
-│   │### 📦 Pasos de Instalación- **Normalización**: 3FN- 💳 **Métodos de Pago**: Efectivo, Tarjeta Débito, Tarjeta Crédito, Transferencia Bancaria, Depósito Bancario
+│   │   └── editar.php                 # [Solo Admin]```
 
 │   ├── clientes/
 
-│   │   ├── crear.php                    ✅ INGRESO: Crear cliente
+│   │   ├── crear.php                  # [Admin + Vendedor]C:\xampp\htdocs\Proyecto_PHP\index.php- 🗺️ **Provincias**: 24 provincias ecuatorianas
 
-│   │   └── editar.php                   ✅ ACTUALIZACIÓN: Editar cliente
+│   │   └── editar.php                 # [Solo Admin]
 
-│   │#### 1️⃣ Iniciar XAMPP- **Charset**: UTF-8 (utf8mb4)
+│   ├── ventas/C:\xampp\htdocs\Proyecto_PHP\config\conexion.php
 
-│   └── reportes/
+│   │   └── generar.php                # [Admin + Vendedor]
 
-│       ├── stock_minimo.php             ✅ REPORTE: Stock bajo mínimo (VISTA)```bash
+│   └── reportes/C:\xampp\htdocs\Proyecto_PHP\models\- 💳 **Métodos de Pago**: Efectivo, Tarjeta Débito/Crédito, Transferencia, Cheque### ✅ Funcionalidades
 
-│       └── ventas.php                   ✅ REPORTE: Ventas por fechas (SP)
+│       ├── ventas.php                 # [Solo Admin]
 
-│# Abre XAMPP Control Panel- **Backend**: PHP 8.2 (puro, sin frameworks)
+│       └── stock_minimo.php           # [Solo Admin]C:\xampp\htdocs\Proyecto_PHP\views\
 
-├── public/
+│
 
-│   ├── css/- Start Apache
+├── 📁 public/                         # Recursos públicosC:\xampp\htdocs\Proyecto_PHP\sql\inventario_tienda_COMPLETO.sql
 
-│   │   └── style.css
+│   ├── css/
 
-│   └── js/- Start MySQL---
+│   │   └── style.css                  # Estilos personalizados```
 
-│       └── main.js
+│   └── js/
 
-│```
+│       └── main.js                    # JavaScript---- 📦 Gestión de productos (con marca e IVA)- ✅ **Vistas SQL (2)**: Consultas complejas simplificadas
 
-├── index.php                            ⭐ Página principal
+│
 
-│### ✅ Funcionalidades Implementadas- **Base de Datos**: MySQL
+├── 📁 mongodb/                        # Scripts MongoDB#### 3️⃣ Crear Base de Datos
 
-├── README.md                            📖 Este archivo
+│   └── init_data.php                  # Script de inicialización
 
-└── DOCUMENTACION_SQL.md                 📖 Documentación técnica BD#### 2️⃣ Copiar el Proyecto
+│1. Abre tu navegador: `http://localhost/phpmyadmin`
 
-```
+├── INDEX.PHP                          # Dashboard principal
 
-```bash## 🖥️ PANTALLAS DEL SISTEMA
+│2. Clic en **"Nuevo"** (panel izquierdo)
+
+└── 📚 DOCUMENTACIÓN
+
+    ├── README.md                      # ⭐ Este archivo3. Nombre: `inventario_tienda`## 👥 USUARIOS DEL SISTEMA- 👥 Gestión de clientes (con datos Ecuador)
+
+    ├── INSTALACION_MONGODB.md         # Guía de instalación de MongoDB
+
+    ├── DOCUMENTACION_MONGODB.md       # Documentación técnica completa4. Cotejamiento: `utf8mb4_unicode_ci`
+
+    └── MIGRACION_COMPLETA.md          # Resumen de conversión MySQL→MongoDB
+
+```5. Clic en **"Crear"**
+
+
 
 ---
 
-# Copia la carpeta del proyecto a:
 
-## 🗄️ Base de Datos
 
-C:\xampp\htdocs\Proyecto_PHP\- 📦 Gestión completa de productos (con marca e IVA)- **Frontend**: HTML5, CSS3, Bootstrap 5, JavaScript
+## 🗄️ Base de Datos MongoDB#### 4️⃣ Importar SQL### 🔑 Credenciales de Acceso- 🛒 Generación de ventas## 📋 CARACTERÍSTICAS PRINCIPALES- ✅ **Stored Procedures (1)**: Reporte de ventas optimizado
 
-### 📊 Estructura de Tablas (8)
+
+
+### 📊 Colecciones (7)1. Selecciona base de datos `inventario_tienda` (panel izquierdo)
+
+
+
+1. **categorias** - Categorías de productos2. Ve a pestaña **"Importar"**
+
+2. **proveedores** - Proveedores con información Ecuador
+
+3. **productos** - Inventario con código único, marca, precio USD, IVA 15%3. Clic en **"Seleccionar archivo"**
+
+4. **clientes** - Clientes con identificación Ecuador
+
+5. **usuarios** - Usuarios del sistema con roles y permisos4. Navega hasta: `C:\xampp\htdocs\Proyecto_PHP\sql\inventario_tienda_COMPLETO.sql`| Usuario | Contraseña | Rol | Permisos |- 📊 Reportes avanzados SQL
+
+6. **movimientos_inventario** - Auditoría de movimientos de stock
+
+7. **facturas_venta** - Facturas con detalles embebidos (sin colección separada)5. Clic en **"Continuar"**
+
+
+
+### ✨ Características Técnicas de MongoDB6. Espera mensaje: ✅ **"Importación finalizada correctamente"**|---------|-----------|-----|----------|
+
+
+
+#### Documentos Embebidos
+
+```javascript
+
+// Factura con detalles embebidos (no colección separada)#### 5️⃣ Verificar Importación| `admin` | `admin` | Administrador | ✅ Acceso completo (7 módulos) |- 🔔 Alertas automáticas (Trigger)- ✅ **Transacciones SQL**: Control ACID en operaciones críticas
+
+{
+
+  "_id": ObjectId("..."),En phpMyAdmin, deberías ver **8 tablas**:
+
+  "numero_factura": "FAC-20250118153045",
+
+  "cliente_id": ObjectId("..."),- categorias| `vendedor1` | `vendedor` | Vendedor | ⚠️ Acceso limitado (3 módulos) |
+
+  "detalles": [  // Array embebido
+
+    {- proveedores
+
+      "producto_id": ObjectId("..."),
+
+      "producto_nombre": "Camiseta Adidas",- productos- 🗑️ Eliminación con validaciones
+
+      "cantidad": 2,
+
+      "precio_unitario": 25.50,- movimientos_inventario
+
+      "subtotal": 51.00,
+
+      "iva_porcentaje": 15.00,- clientes### 📊 Tabla de Permisos por Rol
+
+      "iva_valor": 7.65,
+
+      "total": 58.65- facturas_venta
+
+    }
+
+  ],- detalle_factura### ✅ Adaptado 100% para Ecuador- ✅ Seguridad con PDO y Prepared Statements
+
+  "total": 58.65
+
+}- usuarios
 
 ```
 
+| Módulo | Admin | Vendedor |
+
+#### Aggregation Framework (Reemplaza SQL JOINs)
+
+```javascript#### 6️⃣ Acceder al Sistema
+
+// Productos con categoría y proveedor
+
+db.productos.aggregate([Abre tu navegador y ve a:|--------|-------|----------|---
+
+  {
+
+    $lookup: {```
+
+      from: 'categorias',
+
+      localField: 'categoria_id',http://localhost/Proyecto_PHP/index.php| 🆕 Crear Producto | ✅ | ✅ |
+
+      foreignField: '_id',
+
+      as: 'categoria'```
+
+    }
+
+  },| ✏️ Editar Producto | ✅ | ❌ |- 💵 **Moneda**: Dólares estadounidenses (USD $)- ✅ Interfaz responsive con Bootstrap 5
+
+  {
+
+    $lookup: {**¡Listo!** Deberías ver la página principal con las 6 pantallas del sistema.
+
+      from: 'proveedores',
+
+      localField: 'proveedor_id',| 👤 Crear Cliente | ✅ | ✅ |
+
+      foreignField: '_id',
+
+      as: 'proveedor'---
+
+    }
+
+  }| ✏️ Editar Cliente | ✅ | ❌ |## 🗄️ BASE DE DATOS
+
+])
+
+```## 📂 Estructura del Proyecto
+
+
+
+#### Transacciones ACID Multi-documento| 🛒 Generar Venta | ✅ | ✅ |
+
+```php
+
+// En FacturaVenta::crearVenta()```
+
+$session = $client->startSession();
+
+$session->startTransaction();Proyecto_PHP/| 📊 Reporte Ventas | ✅ | ❌ |- 🧾 **IVA**: 15% (estándar Ecuador)- ✅ Gestión de múltiples teléfonos por cliente
+
+
+
+try {│
+
+    // 1. Insertar factura
+
+    $collection->insertOne($factura, ['session' => $session]);├── sql/| ⚠️ Reporte Stock Mínimo | ✅ | ❌ |
+
+    
+
+    // 2. Actualizar stock│   └── inventario_tienda_COMPLETO.sql  ⭐ Archivo SQL único
+
+    $productos->updateOne($filter, $update, ['session' => $session]);
+
+    │### Estructura
+
+    // 3. Registrar movimiento
+
+    $movimientos->insertOne($movimiento, ['session' => $session]);├── config/
+
+    
+
+    $session->commitTransaction();│   └── conexion.php                     Conexión PDO a MySQL- **8 Tablas**: categorias, proveedores, productos, movimientos_inventario, clientes, facturas_venta, detalle_factura, usuarios
+
+} catch (Exception $e) {
+
+    $session->abortTransaction();│
+
+}
+
+```├── models/- **3 Vistas SQL**: vista_productos_stock, vista_ventas_detalladas, vista_movimientos_inventario
+
+
+
+#### Índices Optimizados (17 índices)│   ├── Cliente.php                      (con campos Ecuador)
+
+- Búsquedas por nombre (text search)
+
+- Filtros por fecha (UTCDateTime)│   ├── Producto.php                     (con marca e IVA)### ✅ Requisitos Previos
+
+- Queries compuestas (usuario+contraseña)
+
+- Índices únicos (numero_factura, codigo)│   ├── FacturaVenta.php                 (con transacciones)
+
+
+
+---│   ├── Categoria.php- **XAMPP** instalado (Apache + MySQL + PHP 8.2)- **1 Stored Procedure**: sp_reporte_ventas_fechas- 🗺️ **Provincias**: 24 provincias ecuatorianas## 🛠️ Tecnologías Utilizadas
+
+
+
+## 🎨 Características de Interfaz│   ├── Proveedor.php
+
+
+
+- ✅ **Diseño Responsive**: Bootstrap 5.3│   └── MovimientoInventario.php- **Navegador web** moderno (Chrome, Firefox, Edge)
+
+- ✅ **Iconos**: Bootstrap Icons
+
+- ✅ **Efectos Visuales**: Hover, animaciones│
+
+- ✅ **Confirmaciones**: JavaScript para acciones críticas
+
+- ✅ **Alertas**: Mensajes de éxito/error├── views/- **10 minutos** de tu tiempo- **1 Trigger**: tr_restock_producto (alerta automática)
+
+- ✅ **Tablas**: Diseño moderno y legible
+
+│   ├── productos/
+
+---
+
+│   │   ├── crear.php                    ✅ INGRESO: Crear producto
+
+## 🔒 Seguridad
+
+│   │   └── editar.php                   ✅ ACTUALIZACIÓN: Editar producto
+
+- ✅ **PDO Prepared Statements** → **MongoDB Parameterized Queries**
+
+- ✅ **Sanitización**: `htmlspecialchars()` en salidas│   │### 📦 Pasos de Instalación- **Normalización**: 3FN- 💳 **Métodos de Pago**: Efectivo, Tarjeta Débito, Tarjeta Crédito, Transferencia Bancaria, Depósito Bancario
+
+- ✅ **Validación**: Datos en servidor y cliente
+
+- ✅ **Transacciones**: Control ACID multi-documento│   ├── clientes/
+
+- ✅ **ObjectId**: Prevención de inyección con tipado fuerte
+
+- ✅ **Sesiones PHP**: Manejo seguro de autenticación│   │   ├── crear.php                    ✅ INGRESO: Crear cliente
+
+
+
+---│   │   └── editar.php                   ✅ ACTUALIZACIÓN: Editar cliente
+
+
+
+## 🧪 Datos de Ejemplo│   │#### 1️⃣ Iniciar XAMPP- **Charset**: UTF-8 (utf8mb4)
+
+
+
+El script `mongodb/init_data.php` incluye:│   └── reportes/
+
+
+
+### Categorías (5)│       ├── stock_minimo.php             ✅ REPORTE: Stock bajo mínimo (VISTA)```bash
+
+- Camisas, Pantalones, Vestidos, Zapatos, Accesorios
+
+│       └── ventas.php                   ✅ REPORTE: Ventas por fechas (SP)
+
+### Proveedores (3)
+
+- Textiles del Pacífico (RUC Ecuador)│# Abre XAMPP Control Panel- **Backend**: PHP 8.2 (puro, sin frameworks)
+
+- Importadora Andina
+
+- Calzados del Sur├── public/
+
+
+
+### Productos (8)│   ├── css/- Start Apache
+
+- Camiseta Polo (Stock: 50)
+
+- Jean Clásico (Stock: 30)│   │   └── style.css
+
+- **Vestido de Noche (Stock: 3)** ⚠️ Stock bajo
+
+- **Zapatos Deportivos (Stock: 8)** ⚠️ Stock bajo│   └── js/- Start MySQL---
+
+- Blusa Casual (Stock: 25)
+
+- Pantalón Formal (Stock: 40)│       └── main.js
+
+- Cinturón de Cuero (Stock: 15)
+
+- Zapatos Formales (Stock: 20)│```
+
+
+
+### Clientes (3)├── index.php                            ⭐ Página principal
+
+- María García (Quito, Pichincha)
+
+- Juan Pérez (Guayaquil, Guayas)│### ✅ Funcionalidades Implementadas- **Base de Datos**: MySQL
+
+- Ana López (Cuenca, Azuay)
+
+├── README.md                            📖 Este archivo
+
+### Usuarios (2)
+
+- admin / admin (Administrador)└── DOCUMENTACION_SQL.md                 📖 Documentación técnica BD#### 2️⃣ Copiar el Proyecto
+
+- vendedor / vendedor (Vendedor)
+
+```
+
+---
+
+```bash## 🖥️ PANTALLAS DEL SISTEMA
+
+## 🐛 Solución de Problemas
+
+---
+
+### ❌ Error: "Class 'MongoDB\Client' not found"
+
+**Causa**: La librería mongodb/mongodb no está instalada# Copia la carpeta del proyecto a:
+
+
+
+**Solución**:## 🗄️ Base de Datos
+
+```bash
+
+cd C:\xampp\htdocs\Segundo_ProyectoC:\xampp\htdocs\Proyecto_PHP\- 📦 Gestión completa de productos (con marca e IVA)- **Frontend**: HTML5, CSS3, Bootstrap 5, JavaScript
+
+composer install
+
+```### 📊 Estructura de Tablas (8)
+
+
+
+### ❌ Error: "Connection failed"```
+
+**Causa**: MongoDB no está corriendo
+
 1. **categorias** - Categorías de productos
 
-2. **proveedores** - Proveedores con RUC y datos Ecuador### Ingreso de Datos (2)
+**Solución**:
 
-3. **productos** - Inventario con código único, marca, precio USD, IVA 15%
+```bash2. **proveedores** - Proveedores con RUC y datos Ecuador### Ingreso de Datos (2)
 
-4. **movimientos_inventario** - Auditoría de movimientos (entrada/salida/ajuste)#### 3️⃣ Crear Base de Datos
+# Windows
 
-5. **clientes** - Clientes con identificación Ecuador (cédula/RUC/pasaporte)
+net start MongoDB3. **productos** - Inventario con código único, marca, precio USD, IVA 15%
 
-6. **facturas_venta** - Cabecera de facturas con totales1. Abre tu navegador: `http://localhost/phpmyadmin`1. **Crear Producto** - Con marca e IVA- 👥 Gestión completa de clientes (con datos Ecuador)- **Servidor Local**: XAMPP
+
+
+# O inicia desde MongoDB Compass4. **movimientos_inventario** - Auditoría de movimientos (entrada/salida/ajuste)#### 3️⃣ Crear Base de Datos
+
+# O ejecuta mongod.exe manualmente
+
+```5. **clientes** - Clientes con identificación Ecuador (cédula/RUC/pasaporte)
+
+
+
+### ❌ Error: "Transaction number does not match"6. **facturas_venta** - Cabecera de facturas con totales1. Abre tu navegador: `http://localhost/phpmyadmin`1. **Crear Producto** - Con marca e IVA- 👥 Gestión completa de clientes (con datos Ecuador)- **Servidor Local**: XAMPP
+
+**Causa**: MongoDB no está configurado como Replica Set
 
 7. **detalle_factura** - Líneas de productos vendidos con IVA
 
+**Solución**: Consulta **[INSTALACION_MONGODB.md](INSTALACION_MONGODB.md)** sección "Configurar Replica Set"
+
 8. **usuarios** - Usuarios del sistema (entidad aislada sin FK)2. Clic en **"Nuevo"**
 
+### ❌ Productos no cargan en select
 
-
-### 👁️ Vistas SQL (3)3. Nombre: `inventario_tienda`2. **Crear Cliente** - Con identificación Ecuador
-
-
-
-1. **vista_productos_stock** - Productos con estado de stock (Sin stock / Stock bajo / Stock normal)4. Cotejamiento: `utf8mb4_unicode_ci`
-
-2. **vista_ventas_detalladas** - Resumen de ventas con información completa de clientes
-
-3. **vista_movimientos_inventario** - Auditoría de movimientos con información del producto5. Clic en **"Crear"**- 🛒 Generación de ventas con múltiples productos- **Arquitectura**: MVC simplificado
+**Causa**: Código usa patrones MySQL (`fetch()`)
 
 
 
-### ⚙️ Stored Procedure (1)
+**Solución**: Ya corregido, usa `foreach($productos as $prod)`### 👁️ Vistas SQL (3)3. Nombre: `inventario_tienda`2. **Crear Cliente** - Con identificación Ecuador
 
 
 
-**sp_reporte_ventas_periodo(fecha_inicio, fecha_fin)**#### 4️⃣ Importar SQL### Actualización (2)
-
-- Retorna 2 conjuntos de resultados:
-
-  - Resultado 1: Lista detallada de ventas del período1. Selecciona base de datos `inventario_tienda`
-
-  - Resultado 2: Estadísticas agregadas (total facturas, subtotal, IVA, total general)
-
-2. Ve a pestaña **"Importar"**
-
-### 🔔 Trigger (1)
-
-3. Selecciona archivo: `sql/inventario_tienda_COMPLETO.sql`
-
-**trg_restock_automatico**
-
-- Se activa AFTER UPDATE cuando `stock_actual <= stock_minimo`4. Clic en **"Continuar"**
-
-- Registra movimiento de entrada automático en `movimientos_inventario`
-
-- Usuario: 'SISTEMA'5. Espera mensaje: ✅ "Importación finalizada correctamente"
-
-- Reabastece con (stock_minimo × 2) unidades
-
-- 🔔 Sistema de alertas automáticas (Trigger de re-stock)
-
-### 🔒 Características Avanzadas
-
-#### 5️⃣ Acceder al Sistema
-
-- ✅ Normalización 3FN
-
-- ✅ 6 Foreign Keys con integridad referencial```### Reportes (2)
-
-- ✅ Índices optimizados
-
-- ✅ Charset UTF-8 (utf8mb4_unicode_ci)http://localhost/Proyecto_PHP/
-
-- ✅ Transacciones ACID en operaciones críticas
-
-- ✅ Funciones de agregación: SUM(), AVG(), COUNT(), MIN(), MAX()```5. **Stock Bajo Mínimo** - Usa VISTA SQL- 🗑️ Botones de eliminación con validaciones## 📁 Estructura del Proyecto
+---
 
 
+
+## 📞 URLs del Sistema1. **vista_productos_stock** - Productos con estado de stock (Sin stock / Stock bajo / Stock normal)4. Cotejamiento: `utf8mb4_unicode_ci`
+
+
+
+- **Login**: `http://localhost/Segundo_Proyecto/auth/login.php`2. **vista_ventas_detalladas** - Resumen de ventas con información completa de clientes
+
+- **Dashboard**: `http://localhost/Segundo_Proyecto/index.php`
+
+- **Sistema**: `http://localhost/Segundo_Proyecto/` (redirige al login)3. **vista_movimientos_inventario** - Auditoría de movimientos con información del producto5. Clic en **"Crear"**- 🛒 Generación de ventas con múltiples productos- **Arquitectura**: MVC simplificado
+
+
+
+### Herramientas
+
+- **MongoDB Compass**: Interfaz gráfica para MongoDB
+
+- **phpMyAdmin**: Ya no se usa (proyecto 100% MongoDB)### ⚙️ Stored Procedure (1)
+
+
+
+---
+
+
+
+## 📚 Documentación Adicional**sp_reporte_ventas_periodo(fecha_inicio, fecha_fin)**#### 4️⃣ Importar SQL### Actualización (2)
+
+
+
+| Archivo | Descripción |- Retorna 2 conjuntos de resultados:
+
+|---------|-------------|
+
+| `INSTALACION_MONGODB.md` | Guía completa de instalación de MongoDB |  - Resultado 1: Lista detallada de ventas del período1. Selecciona base de datos `inventario_tienda`
+
+| `DOCUMENTACION_MONGODB.md` | Documentación técnica: schemas, agregaciones, índices |
+
+| `MIGRACION_COMPLETA.md` | Resumen de conversión MySQL→MongoDB |  - Resultado 2: Estadísticas agregadas (total facturas, subtotal, IVA, total general)
+
+
+
+---2. Ve a pestaña **"Importar"**
+
+
+
+## 🏆 Cumplimiento de Requisitos### 🔔 Trigger (1)
+
+
+
+| Requisito | Estado | Implementación |3. Selecciona archivo: `sql/inventario_tienda_COMPLETO.sql`
+
+|-----------|--------|----------------|
+
+| 2 pantallas ingreso | ✅ 100% | productos/crear.php, clientes/crear.php |**trg_restock_automatico**
+
+| 2 pantallas actualización | ✅ 100% | productos/editar.php, clientes/editar.php |
+
+| 2 reportes | ✅ 100% | stock_minimo.php, ventas.php |- Se activa AFTER UPDATE cuando `stock_actual <= stock_minimo`4. Clic en **"Continuar"**
+
+| Base de datos NoSQL | ✅ 100% | MongoDB 7.0+ |
+
+| Aggregation Framework | ✅ 100% | Reemplaza SQL JOINs |- Registra movimiento de entrada automático en `movimientos_inventario`
+
+| Transacciones | ✅ 100% | ACID multi-documento |
+
+| Documentos embebidos | ✅ 100% | Detalles en facturas |- Usuario: 'SISTEMA'5. Espera mensaje: ✅ "Importación finalizada correctamente"
+
+| Índices | ✅ 100% | 17 índices optimizados |
+
+| Sistema de autenticación | ✅ 100% | Con roles y permisos |- Reabastece con (stock_minimo × 2) unidades
+
+
+
+---- 🔔 Sistema de alertas automáticas (Trigger de re-stock)
+
+
+
+## 🚀 Estado del Proyecto### 🔒 Características Avanzadas
+
+
+
+### ✅ SISTEMA 100% MONGODB FUNCIONAL#### 5️⃣ Acceder al Sistema
+
+
+
+- ✅ Base de datos MongoDB con 7 colecciones- ✅ Normalización 3FN
+
+- ✅ Todos los modelos adaptados a MongoDB
+
+- ✅ Todas las vistas actualizadas- ✅ 6 Foreign Keys con integridad referencial```### Reportes (2)
+
+- ✅ Aggregation Framework para consultas complejas
+
+- ✅ Transacciones ACID implementadas- ✅ Índices optimizados
+
+- ✅ Documentos embebidos (facturas)
+
+- ✅ 17 índices optimizados- ✅ Charset UTF-8 (utf8mb4_unicode_ci)http://localhost/Proyecto_PHP/
+
+- ✅ Sistema de autenticación completo
+
+- ✅ Interfaz responsive con Bootstrap 5- ✅ Transacciones ACID en operaciones críticas
+
+- ✅ Adaptado 100% para Ecuador
+
+- ✅ Documentación completa- ✅ Funciones de agregación: SUM(), AVG(), COUNT(), MIN(), MAX()```5. **Stock Bajo Mínimo** - Usa VISTA SQL- 🗑️ Botones de eliminación con validaciones## 📁 Estructura del Proyecto
+
+- ✅ **Listo para producción**
+
+
+
+---
 
 ---**Se redirigirá automáticamente al login** 🔐
 
+## 📄 Licencia
 
+
+
+Este es un proyecto académico desarrollado con fines educativos.
 
 ## 🎯 Las 6 Pantallas Obligatorias6. **Ventas por Fechas** - Usa STORED PROCEDURE
 
+---
 
+
+
+## 👨‍💻 Información del Proyecto
 
 ### 📥 Ingreso (2 pantallas)---
 
+- **Tipo**: Sistema de Inventario con MongoDB
 
+- **Base de Datos**: MongoDB 7.0+ (NoSQL)
 
-1. **Crear Producto** (`views/productos/crear.php`)
+- **País**: Ecuador 🇪🇨
+
+- **Fecha**: Noviembre 20251. **Crear Producto** (`views/productos/crear.php`)
+
+- **Versión**: 1.0 MongoDB
 
    - Formulario para registrar nuevos productos
 
+---
+
    - Campos: Código, Nombre, Marca, Descripción, Precio USD, IVA 15%, Stock Inicial, Stock Mínimo## 📂 ESTRUCTURA DEL PROYECTO
 
-   - Selección de categoría y proveedor
+**¡Sistema listo para usar! 🚀**  
+
+**Desarrollado con ❤️ para Ecuador**     - Selección de categoría y proveedor
+
+**100% MongoDB - NoSQL**
 
 ### Extra
 
@@ -461,404 +900,154 @@ C:\xampp\htdocs\Proyecto_PHP\- 📦 Gestión completa de productos (con marca e 
    - Selector integrado de clientes│
 
    - Modificación de todos los campos
+﻿# Sistema de Inventario – Tienda de Ropa (PHP + MongoDB)
 
-   - **Botón Eliminar** con validación├── 📁 config/                         # CONFIGURACIÓN
+Aplicación web para gestionar productos, clientes, ventas y reportes de una tienda de ropa. El backend está construido en PHP con la librería oficial de MongoDB. Incluye autenticación por roles (admin y vendedor), reportes y paneles con Bootstrap 5.
 
+## Requisitos
 
+- Windows con XAMPP (Apache + PHP)
+- PHP 8.0+ con la extensión mongodb habilitada
+- Composer 2+
+- MongoDB Community Server ejecutándose en localhost:27017
 
-### 📊 Reportes (2 pantallas)│   ├── auth.php                       # Funciones de autenticación
+## Puesta en marcha rápida (Windows)
 
+1) Coloca el proyecto en `C:\xampp\htdocs\Segundo_Proyecto`.
+2) Instala dependencias PHP (si fuera necesario):
 
-
-5. **Stock Bajo Mínimo** (`views/reportes/stock_minimo.php`)│   └── conexion.php                   # Conexión PDO a MySQL## 🚀 INSTALACIÓN## 🗄️ ESTRUCTURA DE BASE DE DATOS├── config/
-
-   - Usa: **VISTA SQL** `vista_productos_stock`
-
-   - Muestra: Productos con stock crítico│
-
-   - Indicadores visuales de nivel de urgencia
-
-   - Información de proveedor para reposición├── 📁 models/                         # MODELOS (Lógica de negocio)
-
-
-
-6. **Ventas por Fechas** (`views/reportes/ventas.php`)│   ├── Usuario.php                    # Gestión de usuarios y permisos
-
-   - Usa: **STORED PROCEDURE** `sp_reporte_ventas_periodo`
-
-   - Filtro por rango de fechas│   ├── Producto.php                   # Gestión de productos### Pasos Rápidos│   └── conexion.php          # Conexión PDO a la base de datos
-
-   - Estadísticas: Total ventas, subtotal, IVA, total general
-
-   - Detalles expandibles de cada factura│   ├── Cliente.php                    # Gestión de clientes
-
-
-
----│   ├── FacturaVenta.php               # Gestión de ventas
-
-
-
-## 🧪 Verificación del Sistema│   ├── Categoria.php                  # Categorías
-
-
-
-### ✅ Checklist de Instalación│   ├── Proveedor.php                  # Proveedores1. **Iniciar XAMPP**### 8 Tablas Principales├── models/
-
-
-
-- [ ] Apache y MySQL corriendo en XAMPP│   └── MovimientoInventario.php       # Movimientos de stock
-
-- [ ] Base de datos `inventario_tienda` creada
-
-- [ ] 8 tablas importadas correctamente│   - Start Apache + MySQL
-
-- [ ] 3 vistas SQL creadas
-
-- [ ] 1 Stored Procedure creado├── 📁 views/                          # VISTAS (Interfaz)
-
-- [ ] 1 Trigger creado
-
-- [ ] Página principal carga: `http://localhost/Proyecto_PHP/index.php`│   ├── productos/1. **Proveedor** - Proveedores de productos│   ├── Producto.php          # Modelo de productos
-
-
-
-### 🧪 Pruebas Rápidas│   │   ├── crear.php                  # [Admin + Vendedor]
-
-
-
-#### Probar VISTA SQL│   │   └── editar.php                 # [Solo Admin]2. **Importar BD**
-
-```sql
-
--- Ejecutar en phpMyAdmin → SQL│   ├── clientes/
-
-SELECT * FROM vista_productos_stock;
-
-```│   │   ├── crear.php                  # [Admin + Vendedor]   - phpMyAdmin → Importar2. **Categoria** - Categorías de ropa│   ├── Cliente.php           # Modelo de clientes
-
-
-
-#### Probar STORED PROCEDURE│   │   └── editar.php                 # [Solo Admin]
-
-```sql
-
--- Ejecutar en phpMyAdmin → SQL│   ├── ventas/   - Archivo: `sql/inventario_tienda_COMPLETO.sql`
-
-CALL sp_reporte_ventas_periodo('2025-10-01', '2025-10-31');
-
-```│   │   └── generar.php                # [Admin + Vendedor]
-
-
-
-#### Probar TRIGGER│   └── reportes/3. **Producto** - Productos con marca, precio USD, IVA 15%│   ├── FacturaVenta.php      # Modelo de ventas
-
-```sql
-
--- Ejecutar en phpMyAdmin → SQL│       ├── ventas.php                 # [Solo Admin]
-
-UPDATE productos SET stock_actual = 3 WHERE id = 1;
-
--- Luego verificar:│       └── stock_minimo.php           # [Solo Admin]3. **Acceder**
-
-SELECT * FROM movimientos_inventario WHERE descripcion LIKE '%SISTEMA%';
-
-```│
-
-
-
----├── 📁 public/                         # RECURSOS PÚBLICOS   - `http://localhost/Proyecto_PHP/`4. **Cliente** - Clientes con identificación Ecuador│   ├── MovimientoInventario.php
-
-
-
-## 🔧 Configuración│   ├── css/
-
-
-
-### Conexión a Base de Datos│   │   └── style.css                  # Estilos personalizados
-
-
-
-**Archivo**: `config/conexion.php`│   └── js/
-
-
-
-```php│       └── main.js                    # JavaScript
-
-private $host = "localhost";
-
-private $db_name = "inventario_tienda";│
-
-private $username = "root";
-
-private $password = "";  // Vacío en XAMPP por defecto├── 📁 sql/
-
+```powershell
+composer install
 ```
 
-│   └── inventario_tienda_COMPLETO.sql # ⭐ Script completo unificado
+3) Inicia servicios: abre XAMPP y arranca Apache. Asegúrate de que MongoDB esté corriendo.
 
----
+4) Inicializa la base de datos con datos de ejemplo e índices:
 
-│
+```powershell
+php mongodb/init_data.php
+```
 
-## 🐛 Solución de Problemas
+Deberías ver un resumen con colecciones, índices y credenciales.
 
-├── INDEX.PHP                          # Dashboard principal
+5) Abre en el navegador:
 
-### ❌ Error: "Connection failed"
+- http://localhost/Segundo_Proyecto/index.php
 
-│
+## Accesos de prueba
 
-**Causa**: MySQL no está corriendo o credenciales incorrectas
+- Admin: usuario `admin` / contraseña `admin`
+- Vendedor: usuario `vendedor` / contraseña `vendedor`
 
-└── 📚 DOCUMENTACIÓN
+## Estructura del proyecto
 
-**Solución**:
+- `config/` Configuración de autenticación y conexión a MongoDB.
+- `models/` Lógica de acceso a datos por entidad (colecciones MongoDB).
+- `views/` Páginas PHP (crear/editar productos y clientes, generar ventas, reportes).
+- `public/` Assets estáticos (CSS/JS).
+- `mongodb/` Scripts de inicialización y utilidades para la base de datos.
+- `vendor/` Dependencias instaladas por Composer.
 
-1. Abre XAMPP Control Panel    ├── README.md                      # ⭐ Este archivo## 📂 ESTRUCTURA7. **DetalleVenta** - Productos vendidos por factura├── views/
+## Documentación
 
-2. Verifica que MySQL esté en **verde** (Running)
+- Guía general: `docs/general.md`
+- Guía de MongoDB (modelos, índices, ejemplos): `docs/mongodb.md`
+- Comparativa MySQL vs MongoDB: `docs/mysql-vs-mongodb.md`
 
-3. Si no, haz clic en "Start" junto a MySQL    ├── SISTEMA_AUTENTICACION.md       # Doc del sistema de login
+## Tecnologías
 
-4. Verifica credenciales en `config/conexion.php`
+- PHP 8 + Apache (XAMPP)
+- MongoDB PHP Library (`mongodb/mongodb`)
+- Bootstrap 5
 
-    ├── GUIA_PRUEBAS_LOGIN.md          # Casos de prueba
+## Notas
 
-### ❌ Error: "Table doesn't exist"
+Si cambias el puerto o el host de MongoDB, ajusta `config/conexion.php`:
 
-    ├── ESTRUCTURA_VISUAL.md           # Diagramas del proyecto
+```php
+$this->host = "mongodb://localhost:27017";
+$this->db_name = "inventario_tienda";
+```
 
-**Causa**: El archivo SQL no se importó correctamente
+Para regenerar datos de ejemplo, vuelve a ejecutar:
 
-    ├── REORGANIZACION_AUTH.md         # Cambios de estructura```8. **MovimientoInventario** - Movimientos de stock + alertas TRIGGER│   ├── productos/
+```powershell
+php mongodb/init_data.php
+```
 
-**Solución**:
 
-1. Ve a phpMyAdmin: `http://localhost/phpmyadmin`    └── DOCUMENTACION_SQL.md           # Documentación de BD
+Aplicación web para gestionar productos, clientes, ventas y reportes de una tienda de ropa. El backend está construido en PHP con la librería oficial de MongoDB. Incluye autenticación por roles (admin y vendedor), reportes y paneles con Bootstrap 5.
 
-2. Selecciona base de datos `inventario_tienda`
+## Requisitos
 
-3. Si no tiene tablas, importa de nuevo `sql/inventario_tienda_COMPLETO.sql````Proyecto_PHP/
+- Windows con XAMPP (Apache + PHP)
+- PHP 8.0+ con la extensión mongodb habilitada
+- Composer 2+
+- MongoDB Community Server ejecutándose en localhost:27017
 
+## Puesta en marcha rápida (Windows)
 
+1) Coloca el proyecto en `C:\\xampp\\htdocs\\Segundo_Proyecto`.
+2) Instala dependencias PHP (si fuera necesario):
 
-### ❌ Error: "Cannot modify header information"
+```powershell
+composer install
+```
 
+3) Inicia servicios: abre XAMPP y arranca Apache. Asegúrate de que MongoDB esté corriendo.
 
+4) Inicializa la base de datos con datos de ejemplo e índices:
 
-**Causa**: Espacios o BOM antes de `<?php`---├── sql/│   │   ├── crear.php         # ✅ INGRESO: Crear producto
+```powershell
+php mongodb/init_data.php
+```
 
+Deberías ver un resumen con colecciones, índices y credenciales.
 
+5) Abre en el navegador:
 
-**Solución**:
+- http://localhost/Segundo_Proyecto/index.php
 
-- Guarda todos los archivos PHP con encoding **UTF-8 sin BOM**
+## Accesos de prueba
 
-- Asegúrate de que no haya espacios antes de `<?php`## 🖥️ PANTALLAS DEL SISTEMA│   └── inventario_tienda_COMPLETO.sql  ⭐ Archivo SQL único
+- Admin: usuario `admin` / contraseña `admin`
+- Vendedor: usuario `vendedor` / contraseña `vendedor`
 
+## Estructura del proyecto
 
+- `config/` Configuración de autenticación y conexión a MongoDB.
+- `models/` Lógica de acceso a datos por entidad (colecciones MongoDB).
+- `views/` Páginas PHP (crear/editar productos y clientes, generar ventas, reportes).
+- `public/` Assets estáticos (CSS/JS).
+- `mongodb/` Scripts de inicialización y utilidades para la base de datos.
+- `vendor/` Dependencias instaladas por Composer.
 
-### ❌ Página en blanco
+## Documentación
 
+- Guía general: `docs/general.md`
+- Guía de MongoDB (modelos, índices, ejemplos): `docs/mongodb.md`
+- Comparativa MySQL vs MongoDB: `docs/mysql-vs-mongodb.md`
 
+## Tecnologías
 
-**Causa**: Error de PHP no mostrado### 🔐 Autenticación├── config/### 3 Vistas SQL│   │   └── editar.php        # ✅ ACTUALIZACIÓN: Editar producto
+- PHP 8 + Apache (XAMPP)
+- MongoDB PHP Library (`mongodb/mongodb`)
+- Bootstrap 5
 
+## Notas
 
+Si cambias el puerto o el host de MongoDB, ajusta `config/conexion.php`:
 
-**Solución**:0. **Login** (`auth/login.php`) - Inicio de sesión obligatorio
+```php
+$this->host = "mongodb://localhost:27017";
+$this->db_name = "inventario_tienda";
+```
 
-1. Abre `config/conexion.php`
+Para regenerar datos de ejemplo, vuelve a ejecutar:
 
-2. Agrega después de `<?php`:│   └── conexion.php
-
-   ```php
-
-   error_reporting(E_ALL);### 📥 Ingreso de Datos (2 pantallas)
-
-   ini_set('display_errors', 1);
-
-   ```1. **Crear Producto** (`views/productos/crear.php`)├── models/- `vista_stock_bajo` - Productos con stock bajo el mínimo│   ├── clientes/
-
-3. Recarga la página y verás el error específico
-
-   - Campos: Código, Nombre, Marca, Descripción, Precio USD, IVA %, Stock
-
-### ❌ Apache no inicia (Puerto 80 ocupado)
-
-   - Permisos: Admin + Vendedor ✅│   ├── Cliente.php      (con campos Ecuador)
-
-**Causa**: Skype u otro programa usa el puerto 80
-
-
-
-**Solución**:
-
-1. En XAMPP, Config → httpd.conf2. **Crear Cliente** (`views/clientes/crear.php`)│   ├── Producto.php     (con marca e IVA)- `vista_ventas_completas` - Resumen de ventas│   │   ├── crear.php         # ✅ INGRESO: Crear cliente
-
-2. Busca: `Listen 80`
-
-3. Cambia a: `Listen 8080`   - Campos: Identificación Ecuador, Nombres, Teléfono, Email, Dirección, Provincia
-
-4. Reinicia Apache
-
-5. Accede con: `http://localhost:8080/Proyecto_PHP/`   - Permisos: Admin + Vendedor ✅│   └── ...
-
-
-
----
-
-
-
-## 🏆 Cumplimiento de Requisitos Académicos### ✏️ Actualización de Datos (2 pantallas)├── views/- `vista_detalle_ventas` - **Detalle de productos con cálculo de IVA 15%**│   │   ├── editar.php        # ✅ ACTUALIZACIÓN: Editar cliente
-
-
-
-| Requisito | Estado | Implementación |3. **Editar Producto** (`views/productos/editar.php`)
-
-|-----------|--------|----------------|
-
-| 2 pantallas ingreso | ✅ 100% | productos/crear.php, clientes/crear.php |   - Selector integrado + Edición + Botón Eliminar│   ├── productos/
-
-| 2 pantallas actualización | ✅ 100% | productos/editar.php, clientes/editar.php |
-
-| 2 reportes | ✅ 100% | stock_minimo.php (VISTA), ventas.php (SP) |   - Permisos: Solo Admin ⚠️
-
-| Vistas SQL | ✅ 300% | 3 vistas implementadas |
-
-| Stored Procedures | ✅ 100% | 1 SP con 2 resultados |│   ├── clientes/│   │   ├── agregar_telefono.php
-
-| Triggers | ✅ 100% | 1 Trigger automático |
-
-| Funciones agregación | ✅ 100% | SUM, AVG, COUNT, MIN, MAX |4. **Editar Cliente** (`views/clientes/editar.php`)
-
-| Normalización 3FN | ✅ 100% | 8 tablas normalizadas |
-
-   - Selector integrado + Edición + Botón Eliminar│   ├── reportes/
-
----
-
-   - Permisos: Solo Admin ⚠️
-
-## 🎨 Características de Interfaz
-
-│   └── ventas/### 1 Stored Procedure│   │   └── eliminar_telefono.php
-
-- ✅ **Diseño Responsive**: Bootstrap 5.3
-
-- ✅ **Iconos**: Bootstrap Icons### 📊 Reportes de Datos (2 pantallas)
-
-- ✅ **Efectos Visuales**: Hover, animaciones
-
-- ✅ **Confirmaciones**: JavaScript para acciones críticas5. **Reporte Stock Bajo Mínimo** (`views/reportes/stock_minimo.php`)├── public/
-
-- ✅ **Alertas**: Mensajes de éxito/error
-
-- ✅ **Tablas**: Diseño moderno y legible   - Usa: **VISTA SQL** `vista_stock_bajo`
-
-
-
----   - Muestra: Productos críticos con datos de proveedor│   ├── css/- `sp_reporte_ventas_fechas(fecha_inicio, fecha_fin)` - Reporte con estadísticas│   └── reportes/
-
-
-
-## 🔒 Seguridad   - Permisos: Solo Admin ⚠️
-
-
-
-- ✅ **PDO con Prepared Statements**: Prevención de SQL Injection│   └── js/
-
-- ✅ **Sanitización**: `htmlspecialchars()` en salidas
-
-- ✅ **Validación**: Datos en servidor y cliente6. **Reporte de Ventas por Fechas** (`views/reportes/ventas.php`)
-
-- ✅ **Transacciones**: Control ACID
-
-- ✅ **Foreign Keys**: Integridad referencial   - Usa: **STORED PROCEDURE** `sp_reporte_ventas_periodo`├── INDEX.PHP            ⭐ Página principal│       ├── stock_minimo.php  # ✅ REPORTE: Stock bajo mínimo
-
-
-
----   - Filtro: Rango de fechas + Estadísticas
-
-
-
-## 📚 Documentación   - Permisos: Solo Admin ⚠️├── README.md            📖 Este archivo
-
-
-
-| Archivo | Descripción |
-
-|---------|-------------|
-
-| `README.md` | Documentación general (este archivo) |### 🛒 Extra├── INSTALACION.md       📖 Guía de instalación### 1 Trigger Automático│       └── ventas.php        # ✅ REPORTE: Ventas por fechas
-
-| `DOCUMENTACION_SQL.md` | Documentación técnica de BD |
-
-7. **Generar Venta** (`views/ventas/generar.php`)
-
----
-
-   - Selección de cliente + Productos + Métodos de pago Ecuador└── DOCUMENTACION_SQL.md 📖 Documentación técnica BD
-
-## 📞 URLs del Sistema
-
-   - Cálculo automático de IVA 15%
-
-- **Sistema**: `http://localhost/Proyecto_PHP/index.php`
-
-- **phpMyAdmin**: `http://localhost/phpmyadmin`   - Permisos: Admin + Vendedor ✅```- `tr_restock_producto` - **Alerta automática cuando stock < stock_mínimo**├── public/
-
-
-
----
-
-
-
-## 🧪 Datos de Ejemplo---
-
-
-
-El script SQL incluye datos de prueba:
-
-- **10 productos** (Adidas, Nike, Levi's, Zara, Puma, etc.)
-
-- **6 clientes** (con identificación Ecuador)## 🗄️ BASE DE DATOS---│   └── css/
-
-- **6 ventas** (octubre 2025)
-
-
-
----
-
-### 📊 Tablas (8)
-
-## 🚀 Estado del Proyecto
-
-1. **categorias** - Categorías de productos
-
-### ✅ SISTEMA 100% COMPLETO Y FUNCIONAL
-
-2. **proveedores** - Información de proveedores (con RUC, datos Ecuador)
-
-- ✅ Base de datos normalizada (3FN)
-
-- ✅ 8 tablas con datos de prueba3. **productos** - Inventario de productos (código único, marca, IVA 15%)
-
-- ✅ 3 vistas SQL funcionales
-
-- ✅ 1 stored procedure usado en reportes4. **movimientos_inventario** - Auditoría de movimientos (entrada, salida, ajuste)
-
-- ✅ 1 trigger de alerta automática
-
-- ✅ 6 pantallas operativas5. **clientes** - Información de clientes (cédula, RUC, pasaporte)
-
-- ✅ Interfaz responsive con Bootstrap 5
-
-- ✅ Adaptado 100% para Ecuador6. **facturas_venta** - Facturas generadas (cabecera con totales)
-
-- ✅ Documentación completa
-
-- ✅ **Listo para presentación académica**7. **detalle_factura** - Productos vendidos por factura (líneas con IVA)
+```powershell
+php mongodb/init_data.php
+```
 
 
 
